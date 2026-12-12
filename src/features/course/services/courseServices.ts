@@ -32,6 +32,7 @@ export const courseServices = {
   // Lesson
   getLessons: (courseId: number) =>
     apiRequest<Lesson[]>("/lessons", { query: { course_id: courseId } }),
+  getLessonById: (id: number) => apiRequest<Lesson>(`/lessons/${id}`),
   createLesson: (data: CreateLessonDTO) =>
     apiRequest<Lesson>("/lessons", { method: "POST", body: data }),
   updateLesson: (id: number, data: UpdateLessonDTO) =>
@@ -42,6 +43,8 @@ export const courseServices = {
   // Sub Lesson
   getSubLessons: (lessonId: number) =>
     apiRequest<SubLesson[]>("/sub_lessons", { query: { lesson_id: lessonId } }),
+  getSubLessonById: (id: number) =>
+    apiRequest<SubLesson>(`/sub_lessons/${id}`),
   createSubLesson: (data: CreateSubLessonDTO) =>
     apiRequest<SubLesson>("/sub_lessons", { method: "POST", body: data }),
   updateSubLesson: (id: number, data: UpdateSubLessonDTO) =>
