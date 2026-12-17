@@ -21,6 +21,11 @@ function loadProfile(): Promise<AuthUser | null> {
   return inflight;
 }
 
+export function resetAuthUserCache() {
+  cachedUser = undefined;
+  inflight = null;
+}
+
 export function useAuthUser() {
   const [user, setUser] = useState<AuthUser | null>(cachedUser ?? null);
   const [loading, setLoading] = useState(cachedUser === undefined);
@@ -43,6 +48,7 @@ export function useAuthUser() {
     role: (user?.role ?? null) as AuthRole | null,
     isTeacher: user?.role === "teacher",
     isAdmin: user?.role === "admin",
+    isStudent: user?.role === "student",
   };
 }
 

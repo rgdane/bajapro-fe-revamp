@@ -4,6 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Spin } from "antd";
 import { useAuthUser } from "../hooks/useAuthUser";
+import { roleHomePath } from "../roleRoutes";
 import type { AuthRole } from "../types/authTypes";
 
 export interface RoleGuardProps {
@@ -20,9 +21,7 @@ export function RoleGuard({ allow, children }: RoleGuardProps) {
 
   useEffect(() => {
     if (loading || permitted) return;
-    router.replace(
-      user?.role === "teacher" ? "/manage-material/course" : "/manage-user/user",
-    );
+    router.replace(roleHomePath(user?.role));
   }, [loading, permitted, router, user?.role]);
 
   if (loading || !permitted) {

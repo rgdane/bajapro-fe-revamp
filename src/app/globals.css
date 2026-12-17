@@ -204,6 +204,28 @@ body {
 .landing-nav-link:hover {
   color: #5b21b6 !important;
 }
+
+@keyframes studentFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.student-fade-up {
+  animation: studentFadeUp 0.5s ease backwards;
+}
+
+.student-course-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.student-course-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(83, 29, 171, 0.12) !important;
+}
 /* ====================================================
    RICH TEXT EDITOR (TipTap)
    ==================================================== */

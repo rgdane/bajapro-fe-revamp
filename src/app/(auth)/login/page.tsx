@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { App, Button, Card, Form, Input, Typography } from "antd";
 import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import { authServices } from "@/features/auth/services/authServices";
+import { roleHomePath } from "@/features/auth/roleRoutes";
 import { AuthLayout } from "@/features/auth/components/AuthLayout";
 
 const { Title, Paragraph } = Typography;
@@ -28,11 +29,7 @@ export default function LoginPage() {
         password: values.password,
       });
       message.success("Login berhasil");
-      router.replace(
-        result.user?.role === "teacher"
-          ? "/manage-material/course"
-          : "/manage-user/user",
-      );
+      router.replace(roleHomePath(result.user?.role));
       router.refresh();
     } catch (err) {
       message.error(err instanceof Error ? err.message : "Login gagal");

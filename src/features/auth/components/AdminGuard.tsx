@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Spin } from "antd";
 import { useAuthUser } from "../hooks/useAuthUser";
+import { roleHomePath } from "../roleRoutes";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -12,9 +13,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loading || allowed) return;
-    router.replace(
-      user?.role === "teacher" ? "/manage-material/course" : "/manage-user/user",
-    );
+    router.replace(roleHomePath(user?.role));
   }, [allowed, loading, router, user?.role]);
 
   if (loading || !allowed) {
