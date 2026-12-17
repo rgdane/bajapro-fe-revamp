@@ -6,7 +6,12 @@ import { schoolServices } from "@/features/school/services/schoolServices";
 import type { SchoolRef } from "../types/kelasTypes";
 import { useTeachers } from "../hooks/useKelas";
 
-export function KelasFormFields() {
+export interface KelasFormFieldsProps {
+  /** Jika diisi (mis. guru), sekolah dikunci ke sekolah tersebut. */
+  lockedSchoolId?: number;
+}
+
+export function KelasFormFields({ lockedSchoolId }: KelasFormFieldsProps) {
   const [schools, setSchools] = useState<SchoolRef[]>([]);
   const [schoolsLoading, setSchoolsLoading] = useState(false);
   const { teachers, loading: teachersLoading } = useTeachers();
@@ -29,10 +34,12 @@ export function KelasFormFields() {
     };
   }, []);
 
-  const schoolOptions = schools.map((s) => ({
-    label: s.school_name,
-    value: s.id,
-  }));
+  const schoolOptions = schools
+    .filter((s) => !lockedSchoolId || s.id === lockedSchoolId)
+    .map((s) => ({
+      label: s.school_name,
+      value: s.id,
+    }));
 
   const teacherOptions = teachers.map((t) => ({
     label: t.name,
@@ -66,6 +73,7 @@ export function KelasFormFields() {
           placeholder="Pilih sekolah"
           loading={schoolsLoading}
           showSearch
+          disabled={!!lockedSchoolId}
           optionFilterProp="label"
           options={schoolOptions}
         />

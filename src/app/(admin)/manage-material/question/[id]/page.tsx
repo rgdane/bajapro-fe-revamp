@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import QuestionForm from "@/features/question/components/QuestionForm";
-import { AdminGuard } from "@/features/auth/components/AdminGuard";
+import { RoleGuard } from "@/features/auth/components/RoleGuard";
 
 export default async function Page({
   params,
@@ -10,9 +10,9 @@ export default async function Page({
   const { id } = await params;
   return (
     <Suspense fallback={null}>
-      <AdminGuard>
+      <RoleGuard allow={["admin", "teacher"]}>
         <QuestionForm questionId={Number(id)} />
-      </AdminGuard>
+      </RoleGuard>
     </Suspense>
   );
 }

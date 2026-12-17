@@ -1,32 +1,23 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Spin } from "antd";
-import { authServices } from "../services/authServices";
+import { useAuthUser } from "../hooks/useAuthUser";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const { user, loading } = useAuthUser();
+  const allowed = user?.role === "admin";
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      const profile = await authServices.getProfile();
-      if (!active) return;
-      if (profile?.role === "admin") {
-        setAllowed(true);
-      } else {
-        setAllowed(false);
-        router.replace("/manage-user/user");
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [router]);
+    if (loading || allowed) return;
+    router.replace(
+      user?.role === "teacher" ? "/manage-material/course" : "/manage-user/user",
+    );
+  }, [allowed, loading, router, user?.role]);
 
-  if (allowed !== true) {
+  if (loading || !allowed) {
     return (
       <div
         style={{

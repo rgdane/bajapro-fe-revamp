@@ -1,13 +1,13 @@
 import React, { Suspense } from "react";
 import MasterKelas from "@/features/kelas/components/MasterKelas";
-import { AdminGuard } from "@/features/auth/components/AdminGuard";
+import { RoleGuard } from "@/features/auth/components/RoleGuard";
 
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <AdminGuard>
+      <RoleGuard allow={["admin", "teacher"]}>
         <MasterKelas />
-      </AdminGuard>
+      </RoleGuard>
     </Suspense>
   );
 }

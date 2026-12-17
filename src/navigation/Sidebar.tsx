@@ -22,6 +22,7 @@ import { Layout, Menu, ConfigProvider, Button } from "antd";
 import type { MenuProps } from "antd";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 
 const { Sider } = Layout;
 
@@ -117,11 +118,32 @@ export const allMenuItems: MenuItem[] = [
   },
 ];
 
+const TEACHER_MENU: Record<string, Set<string>> = {
+  "manage-course": new Set(["course", "question"]),
+  "manage-user": new Set(["kelas", "user"]),
+};
+
+function filterMenuForRole(items: MenuItem[], isTeacher: boolean): MenuItem[] {
+  if (!isTeacher) return items;
+  return items
+    .filter((item) => TEACHER_MENU[item.key])
+    .map((item) => ({
+      ...item,
+      children: (item.children ?? []).filter((child) =>
+        TEACHER_MENU[item.key].has(child.key),
+      ),
+    }));
+}
+
 const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const { isTeacher } = useAuthUser();
 
-  const resolvedItems = useMemo(() => resolveItems(allMenuItems), []);
+  const resolvedItems = useMemo(
+    () => resolveItems(filterMenuForRole(allMenuItems, isTeacher)),
+    [isTeacher],
+  );
 
   const { activeKey, parentKey } = useMemo(() => {
     let activeKey = "dashboard";

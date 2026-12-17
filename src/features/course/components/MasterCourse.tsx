@@ -7,12 +7,14 @@ import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EyeOutlined } from "@ant-design/icons";
 import { MasterTemplate } from "@/components/templates/MasterTemplate";
 import { Button } from "@/components/ui/Button";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { useCourse } from "../hooks/useCourse";
 import type { Course } from "../types/courseTypes";
 
 export default function MasterCourse() {
   const router = useRouter();
   const { message } = App.useApp();
+  const { isTeacher } = useAuthUser();
   const { courses, loading, error, deleteCourse } = useCourse();
   const [search, setSearch] = useState("");
 
@@ -102,7 +104,7 @@ export default function MasterCourse() {
       {
         title: "Aksi",
         key: "action",
-        width: 220,
+        width: isTeacher ? 120 : 220,
         render: (_, record) => (
           <Space size={0}>
             <Button
@@ -112,22 +114,24 @@ export default function MasterCourse() {
             >
               Detail
             </Button>
-            <Popconfirm
-              title="Hapus course ini?"
-              okText="Hapus"
-              cancelText="Batal"
-              okButtonProps={{ danger: true }}
-              onConfirm={() => handleDelete(record)}
-            >
-              <Button type="link" danger icon={<DeleteOutlined />}>
-                Hapus
-              </Button>
-            </Popconfirm>
+            {!isTeacher && (
+              <Popconfirm
+                title="Hapus course ini?"
+                okText="Hapus"
+                cancelText="Batal"
+                okButtonProps={{ danger: true }}
+                onConfirm={() => handleDelete(record)}
+              >
+                <Button type="link" danger icon={<DeleteOutlined />}>
+                  Hapus
+                </Button>
+              </Popconfirm>
+            )}
           </Space>
         ),
       },
     ],
-    [handleDelete, router],
+    [handleDelete, isTeacher, router],
   );
 
   return (
@@ -135,7 +139,7 @@ export default function MasterCourse() {
       title="List Course"
       subtitle="Kelola course, lesson, dan materi"
       addLabel="Tambah Course"
-      onAdd={() => router.push("/manage-material/course/add")}
+      onAdd={isTeacher ? undefined : () => router.push("/manage-material/course/add")}
       onSearch={setSearch}
       searchPlaceholder="Cari nama course"
       tableProps={{

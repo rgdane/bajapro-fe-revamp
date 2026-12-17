@@ -35,6 +35,8 @@ export interface RichTextEditorProps {
   value?: string;
   onChange?: (html: string) => void;
   placeholder?: string;
+  /** Mode baca-saja; editor tidak bisa diubah dan toolbar disembunyikan. */
+  readOnly?: boolean;
   /** Unggah gambar; default memakai endpoint upload backend. */
   uploadImage?: (file: File) => Promise<string>;
 }
@@ -43,6 +45,7 @@ export function RichTextEditor({
   value = "",
   onChange,
   placeholder = "Tulis materi di sini...",
+  readOnly = false,
   uploadImage = uploadService.uploadImage,
 }: RichTextEditorProps) {
   const { message } = App.useApp();
@@ -57,6 +60,7 @@ export function RichTextEditor({
       CodeBlockLowlight.configure({ lowlight }),
     ],
     content: value,
+    editable: !readOnly,
     onUpdate: ({ editor: ed }) => {
       onChange?.(ed.isEmpty ? "" : ed.getHTML());
     },
@@ -75,6 +79,10 @@ export function RichTextEditor({
       editor.commands.setContent(value || "", { emitUpdate: false });
     }
   }, [value, editor]);
+
+  useEffect(() => {
+    editor?.setEditable(!readOnly);
+  }, [editor, readOnly]);
 
   if (!editor) {
     return null;
@@ -101,7 +109,8 @@ export function RichTextEditor({
 
   return (
     <div className="rte-wrapper">
-      <div className="rte-toolbar">
+      {!readOnly && (
+        <div className="rte-toolbar">
         <Space size={2} wrap>
           <Tooltip title="Undo">
             <Button
@@ -256,6 +265,7 @@ export function RichTextEditor({
           </Tooltip>
         </Space>
       </div>
+      )}
       <EditorContent editor={editor} />
     </div>
   );

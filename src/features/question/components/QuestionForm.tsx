@@ -17,6 +17,7 @@ import {
 import { ArrowLeftOutlined, SaveOutlined } from "@ant-design/icons";
 import { Button } from "@/components/ui/Button";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { courseServices } from "@/features/course/services/courseServices";
 import type {
   Course,
@@ -49,6 +50,8 @@ export default function QuestionForm({
 }: QuestionFormProps) {
   const router = useRouter();
   const { message } = App.useApp();
+  const { isTeacher } = useAuthUser();
+  const readOnly = isTeacher;
   const { saveQuestion } = useQuestion();
 
   const [form] = Form.useForm<QuestionFormValues>();
@@ -217,6 +220,7 @@ export default function QuestionForm({
           layout="vertical"
           onFinish={handleSubmit}
           initialValues={initialValues}
+          disabled={readOnly}
         >
           <Card
             style={{
@@ -229,7 +233,7 @@ export default function QuestionForm({
             <Row justify="space-between" align="middle" gutter={16}>
               <Col>
                 <h2 style={{ margin: 0, color: "#262626" }}>
-                  {isEdit ? "Edit Soal" : "Tambah Soal"}
+                  {readOnly ? "Detail Soal" : isEdit ? "Edit Soal" : "Tambah Soal"}
                 </h2>
               </Col>
               <Col>
@@ -240,15 +244,17 @@ export default function QuestionForm({
                   >
                     Kembali
                   </Button>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    icon={<SaveOutlined />}
-                    loading={submitting}
-                    style={{ backgroundColor: "#531DAB" }}
-                  >
-                    Simpan
-                  </Button>
+                  {!readOnly && (
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      icon={<SaveOutlined />}
+                      loading={submitting}
+                      style={{ backgroundColor: "#531DAB" }}
+                    >
+                      Simpan
+                    </Button>
+                  )}
                 </Space>
               </Col>
             </Row>
@@ -266,6 +272,7 @@ export default function QuestionForm({
                     style={{ width: "100%" }}
                     placeholder="Pilih Course"
                     value={courseId}
+                    disabled={readOnly}
                     options={courseOptions}
                     onChange={(val) => void handleCourseChange(val)}
                     showSearch
@@ -280,7 +287,7 @@ export default function QuestionForm({
                     style={{ width: "100%" }}
                     placeholder="Pilih Lesson"
                     value={lessonId}
-                    disabled={!courseId}
+                    disabled={readOnly || !courseId}
                     options={lessonOptions}
                     onChange={(val) => void handleLessonChange(val)}
                     showSearch
@@ -296,7 +303,7 @@ export default function QuestionForm({
                 >
                   <Select
                     placeholder="Pilih Sub Lesson"
-                    disabled={!lessonId}
+                    disabled={readOnly || !lessonId}
                     options={subLessonOptions}
                     showSearch
                     optionFilterProp="label"
@@ -315,7 +322,10 @@ export default function QuestionForm({
               name="code_question"
               rules={[{ required: true, message: "Soal wajib diisi" }]}
             >
-              <RichTextEditor placeholder="Tulis studi kasus di sini..." />
+              <RichTextEditor
+                placeholder="Tulis studi kasus di sini..."
+                readOnly={readOnly}
+              />
             </Form.Item>
 
             <Row gutter={16}>
@@ -373,7 +383,10 @@ export default function QuestionForm({
                         name={[name, "essay_question"]}
                         rules={[{ required: true, message: "Wajib diisi" }]}
                       >
-                        <RichTextEditor placeholder="Tulis pertanyaan essay..." />
+                        <RichTextEditor
+                          placeholder="Tulis pertanyaan essay..."
+                          readOnly={readOnly}
+                        />
                       </Form.Item>
 
                       <Space orientation="vertical" style={{ width: "100%" }}>

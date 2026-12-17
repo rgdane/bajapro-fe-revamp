@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { App, Card, Flex, Segmented, Spin, Typography } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { Button } from "@/components/ui/Button";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { useCourseDetail } from "../hooks/useCourseDetail";
 import { CourseDetailTab } from "./CourseDetailTab";
 import { LessonTab } from "./LessonTab";
@@ -22,6 +23,8 @@ export interface CourseDetailProps {
 export default function CourseDetail({ courseId }: CourseDetailProps) {
   const router = useRouter();
   const { message } = App.useApp();
+  const { isTeacher } = useAuthUser();
+  const readOnly = isTeacher && courseId !== null;
   const { course, loading, error, saveCourse } = useCourseDetail(courseId);
 
   const isCreate = courseId === null;
@@ -104,16 +107,17 @@ export default function CourseDetail({ courseId }: CourseDetailProps) {
               key={course?.id ?? "new"}
               course={course}
               saving={saving}
+              readOnly={readOnly}
               onSubmit={handleSaveCourse}
             />
           )}
 
           {activeTab === "lessons" && !isCreate && courseId !== null && (
-            <LessonTab courseId={courseId} />
+            <LessonTab courseId={courseId} readOnly={readOnly} />
           )}
 
           {activeTab === "materials" && !isCreate && courseId !== null && (
-            <SubLessonMaterialTab courseId={courseId} />
+            <SubLessonMaterialTab courseId={courseId} readOnly={readOnly} />
           )}
         </Spin>
       </Card>

@@ -1,5 +1,6 @@
-import React from "react";
+import React, { Suspense } from "react";
 import UserDetail from "@/features/user/components/UserDetail";
+import { RoleGuard } from "@/features/auth/components/RoleGuard";
 
 export default async function Page({
   params,
@@ -7,5 +8,11 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <UserDetail userId={Number(id)} />;
+  return (
+    <Suspense fallback={null}>
+      <RoleGuard allow={["admin", "teacher"]}>
+        <UserDetail userId={Number(id)} />
+      </RoleGuard>
+    </Suspense>
+  );
 }

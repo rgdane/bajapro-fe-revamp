@@ -29,9 +29,10 @@ interface LessonFormValues {
 
 export interface LessonTabProps {
   courseId: number;
+  readOnly?: boolean;
 }
 
-export function LessonTab({ courseId }: LessonTabProps) {
+export function LessonTab({ courseId, readOnly = false }: LessonTabProps) {
   const { message } = App.useApp();
 
   const [levels, setLevels] = useState<LevelRef[]>([]);
@@ -195,13 +196,15 @@ export function LessonTab({ courseId }: LessonTabProps) {
                     </Space>
                   }
                   extra={
-                    <Button
-                      type="link"
-                      icon={<PlusOutlined />}
-                      onClick={() => openCreate(level.id)}
-                    >
-                      Tambah
-                    </Button>
+                    readOnly ? undefined : (
+                      <Button
+                        type="link"
+                        icon={<PlusOutlined />}
+                        onClick={() => openCreate(level.id)}
+                      >
+                        Tambah
+                      </Button>
+                    )
                   }
                 >
                   {items.length === 0 ? (
@@ -234,20 +237,28 @@ export function LessonTab({ courseId }: LessonTabProps) {
                             ) : null}
                           </div>
                           <Space size={0}>
-                            <Button
-                              type="link"
-                              icon={<EditOutlined />}
-                              onClick={() => openEdit(lesson)}
-                            />
-                            <Popconfirm
-                              title="Hapus lesson ini?"
-                              okText="Hapus"
-                              cancelText="Batal"
-                              okButtonProps={{ danger: true }}
-                              onConfirm={() => handleDelete(lesson)}
-                            >
-                              <Button type="link" danger icon={<DeleteOutlined />} />
-                            </Popconfirm>
+                            {!readOnly && (
+                              <>
+                                <Button
+                                  type="link"
+                                  icon={<EditOutlined />}
+                                  onClick={() => openEdit(lesson)}
+                                />
+                                <Popconfirm
+                                  title="Hapus lesson ini?"
+                                  okText="Hapus"
+                                  cancelText="Batal"
+                                  okButtonProps={{ danger: true }}
+                                  onConfirm={() => handleDelete(lesson)}
+                                >
+                                  <Button
+                                    type="link"
+                                    danger
+                                    icon={<DeleteOutlined />}
+                                  />
+                                </Popconfirm>
+                              </>
+                            )}
                           </Space>
                         </div>
                       ))}

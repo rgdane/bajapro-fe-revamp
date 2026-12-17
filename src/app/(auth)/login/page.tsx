@@ -23,12 +23,16 @@ export default function LoginPage() {
   const handleSubmit = async (values: LoginFormValues) => {
     setLoading(true);
     try {
-      await authServices.login({
+      const result = await authServices.login({
         email: values.email.trim(),
         password: values.password,
       });
       message.success("Login berhasil");
-      router.replace("/manage-user/user");
+      router.replace(
+        result.user?.role === "teacher"
+          ? "/manage-material/course"
+          : "/manage-user/user",
+      );
       router.refresh();
     } catch (err) {
       message.error(err instanceof Error ? err.message : "Login gagal");

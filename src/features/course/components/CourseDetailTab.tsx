@@ -14,12 +14,14 @@ interface CourseFormValues {
 export interface CourseDetailTabProps {
   course: Course | null;
   saving?: boolean;
+  readOnly?: boolean;
   onSubmit: (values: CreateCourseDTO) => Promise<void> | void;
 }
 
 export function CourseDetailTab({
   course,
   saving = false,
+  readOnly = false,
   onSubmit,
 }: CourseDetailTabProps) {
   const { message } = App.useApp();
@@ -57,6 +59,7 @@ export function CourseDetailTab({
     <Form
       form={form}
       layout="vertical"
+      disabled={readOnly}
       onFinish={(values) =>
         onSubmit({
           course_name: values.course_name.trim(),
@@ -92,16 +95,18 @@ export function CourseDetailTab({
             />
           ) : null}
           <Space>
-            <Upload
-              accept="image/png,image/jpeg,image/webp,image/gif"
-              showUploadList={false}
-              beforeUpload={(file) => handleUpload(file as File)}
-            >
-              <Button icon={<UploadOutlined />} loading={uploading}>
-                {thumbnail ? "Ganti Gambar" : "Unggah Gambar"}
-              </Button>
-            </Upload>
-            {thumbnail ? (
+            {!readOnly && (
+              <Upload
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                showUploadList={false}
+                beforeUpload={(file) => handleUpload(file as File)}
+              >
+                <Button icon={<UploadOutlined />} loading={uploading}>
+                  {thumbnail ? "Ganti Gambar" : "Unggah Gambar"}
+                </Button>
+              </Upload>
+            )}
+            {!readOnly && thumbnail ? (
               <Button
                 danger
                 icon={<DeleteOutlined />}
@@ -111,22 +116,26 @@ export function CourseDetailTab({
               </Button>
             ) : null}
           </Space>
-          <span style={{ color: "#8c8c8c", fontSize: 12 }}>
-            JPG, PNG, WEBP, atau GIF. Maksimal 5 MB.
-          </span>
+          {!readOnly && (
+            <span style={{ color: "#8c8c8c", fontSize: 12 }}>
+              JPG, PNG, WEBP, atau GIF. Maksimal 5 MB.
+            </span>
+          )}
         </Space>
       </Form.Item>
 
-      <Form.Item style={{ marginBottom: 0 }}>
-        <Button
-          type="primary"
-          htmlType="submit"
-          loading={saving}
-          style={{ backgroundColor: "#7246BA" }}
-        >
-          Simpan
-        </Button>
-      </Form.Item>
+      {!readOnly && (
+        <Form.Item style={{ marginBottom: 0 }}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={saving}
+            style={{ backgroundColor: "#7246BA" }}
+          >
+            Simpan
+          </Button>
+        </Form.Item>
+      )}
     </Form>
   );
 }

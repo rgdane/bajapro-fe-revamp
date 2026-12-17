@@ -1,13 +1,13 @@
 import React, { Suspense } from "react";
 import MasterCourse from "@/features/course/components/MasterCourse";
-import { AdminGuard } from "@/features/auth/components/AdminGuard";
+import { RoleGuard } from "@/features/auth/components/RoleGuard";
 
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <AdminGuard>
+      <RoleGuard allow={["admin", "teacher"]}>
         <MasterCourse />
-      </AdminGuard>
+      </RoleGuard>
     </Suspense>
   );
 }

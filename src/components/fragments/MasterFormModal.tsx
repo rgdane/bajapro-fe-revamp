@@ -39,12 +39,11 @@ export const MasterFormModal = <TValues extends object = Record<string, unknown>
 
   useEffect(() => {
     if (!open) return;
-    if (mode === "edit" && initialValues) {
+    form.resetFields();
+    if (initialValues) {
       form.setFieldsValue(initialValues);
-    } else {
-      form.resetFields();
     }
-  }, [open, mode, initialValues, form]);
+  }, [open, initialValues, form]);
 
   return (
     <Modal

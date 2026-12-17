@@ -7,6 +7,7 @@ import type { ColumnsType } from "antd/es/table";
 import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 import { MasterTemplate } from "@/components/templates/MasterTemplate";
 import { MasterFormModal } from "@/components/fragments/MasterFormModal";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { useUser } from "../hooks/useUser";
 import { UserFormFields } from "./UserFormFields";
 import { UserRoleTag } from "./UserRoleTag";
@@ -26,6 +27,10 @@ export default function MasterUser() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { message } = App.useApp();
+  const { user: currentUser, isTeacher } = useAuthUser();
+  const lockedSchoolId = isTeacher
+    ? currentUser?.school_id ?? undefined
+    : undefined;
 
   const { users, loading, error, getUserById, createUser, updateUser } = useUser();
 
@@ -155,14 +160,22 @@ export default function MasterUser() {
     [editing],
   );
 
+  const createInitialValues = useMemo(
+    () =>
+      lockedSchoolId
+        ? ({ school_id: lockedSchoolId } as unknown as UserFormValues)
+        : undefined,
+    [lockedSchoolId],
+  );
+
   const handleSubmit = async (values: UserFormValues) => {
     setSubmitting(true);
     try {
       if (modalMode === "create") {
-        await createUser(buildCreatePayload(values));
+        await createUser(buildCreatePayload(values, lockedSchoolId));
         message.success("User berhasil dibuat");
       } else if (editing) {
-        await updateUser(editing.id, buildUpdatePayload(values));
+        await updateUser(editing.id, buildUpdatePayload(values, lockedSchoolId));
         message.success("User berhasil diperbarui");
       }
       closeModal();
@@ -194,17 +207,29 @@ export default function MasterUser() {
         mode={modalMode}
         title={modalMode === "create" ? "Tambah User" : "Edit User"}
         form={form}
-        initialValues={editInitialValues}
+        initialValues={
+          modalMode === "create" ? createInitialValues : editInitialValues
+        }
         onCancel={closeModal}
         onSubmit={handleSubmit}
         submitLoading={submitting}
-        fields={<UserFormFields form={form} mode={modalMode} />}
+        fields={
+          <UserFormFields
+            form={form}
+            mode={modalMode}
+            lockedSchoolId={lockedSchoolId}
+            allowedRoles={isTeacher ? ["teacher", "student"] : undefined}
+          />
+        }
       />
     </>
   );
 }
 
-function buildCreatePayload(values: UserFormValues): CreateUserDTO {
+function buildCreatePayload(
+  values: UserFormValues,
+  lockedSchoolId?: number,
+): CreateUserDTO {
   const payload: CreateUserDTO = {
     name: values.name.trim(),
     email: values.email.trim(),
@@ -212,12 +237,16 @@ function buildCreatePayload(values: UserFormValues): CreateUserDTO {
     role: values.role,
     nip: values.nip?.toString().trim() || null,
   };
-  if (values.role !== "admin") payload.school_id = values.school_id ?? null;
+  if (values.role !== "admin")
+    payload.school_id = values.school_id ?? lockedSchoolId ?? null;
   if (values.role === "student") payload.class_id = values.class_id ?? null;
   return payload;
 }
 
-function buildUpdatePayload(values: UserFormValues): UpdateUserDTO {
+function buildUpdatePayload(
+  values: UserFormValues,
+  lockedSchoolId?: number,
+): UpdateUserDTO {
   const payload: UpdateUserDTO = {
     name: values.name.trim(),
     email: values.email.trim(),
@@ -225,7 +254,8 @@ function buildUpdatePayload(values: UserFormValues): UpdateUserDTO {
     role: values.role,
   };
   if (values.password) payload.password = values.password;
-  if (values.role !== "admin") payload.school_id = values.school_id ?? null;
+  if (values.role !== "admin")
+    payload.school_id = values.school_id ?? lockedSchoolId ?? null;
   if (values.role === "student") payload.class_id = values.class_id ?? null;
   return payload;
 }

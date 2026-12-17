@@ -4,9 +4,10 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { App, Popconfirm, Select, Space, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
 import { MasterTemplate } from "@/components/templates/MasterTemplate";
 import { Button } from "@/components/ui/Button";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { courseServices } from "@/features/course/services/courseServices";
 import type {
   Course,
@@ -23,6 +24,7 @@ function stripHtml(html: string): string {
 export default function MasterQuestion() {
   const router = useRouter();
   const { message } = App.useApp();
+  const { isTeacher } = useAuthUser();
   const { questions, loading, error, fetchBySubLesson, removeQuestion, reset } =
     useQuestion();
 
@@ -176,34 +178,47 @@ export default function MasterQuestion() {
         title: "Aksi",
         key: "action",
         width: 180,
-        render: (_, record) => (
-          <Space size={0}>
-            <Button
-              type="link"
-              icon={<EditOutlined />}
-              onClick={() =>
-                router.push(`/manage-material/question/${record.id}`)
-              }
-            >
-              Edit
-            </Button>
-            <Popconfirm
-              title="Hapus soal ini?"
-              description="Semua essay pada soal ini ikut terhapus."
-              okText="Hapus"
-              cancelText="Batal"
-              okButtonProps={{ danger: true }}
-              onConfirm={() => handleDelete(record)}
-            >
-              <Button type="link" danger icon={<DeleteOutlined />}>
-                Hapus
+        render: (_, record) =>
+          isTeacher ? (
+            <Space size={0}>
+              <Button
+                type="link"
+                icon={<EyeOutlined />}
+                onClick={() =>
+                  router.push(`/manage-material/question/${record.id}`)
+                }
+              >
+                Detail
               </Button>
-            </Popconfirm>
-          </Space>
-        ),
+            </Space>
+          ) : (
+            <Space size={0}>
+              <Button
+                type="link"
+                icon={<EditOutlined />}
+                onClick={() =>
+                  router.push(`/manage-material/question/${record.id}`)
+                }
+              >
+                Edit
+              </Button>
+              <Popconfirm
+                title="Hapus soal ini?"
+                description="Semua essay pada soal ini ikut terhapus."
+                okText="Hapus"
+                cancelText="Batal"
+                okButtonProps={{ danger: true }}
+                onConfirm={() => handleDelete(record)}
+              >
+                <Button type="link" danger icon={<DeleteOutlined />}>
+                  Hapus
+                </Button>
+              </Popconfirm>
+            </Space>
+          ),
       },
     ],
-    [handleDelete, router],
+    [handleDelete, isTeacher, router],
   );
 
   return (
@@ -211,7 +226,7 @@ export default function MasterQuestion() {
       title="List Question"
       subtitle="Kelola soal coding dan essay per sub lesson"
       addLabel="Tambah Soal"
-      onAdd={handleAdd}
+      onAdd={isTeacher ? undefined : handleAdd}
       onSearch={setSearch}
       onSearchChange={setSearch}
       searchPlaceholder="Cari soal"

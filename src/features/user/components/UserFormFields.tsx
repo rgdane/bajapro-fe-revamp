@@ -9,9 +9,18 @@ import { USER_ROLES, type UserRole } from "../types/userTypes";
 export interface UserFormFieldsProps {
   form: FormInstance;
   mode: "create" | "edit";
+  /** Jika diisi (mis. guru), sekolah dikunci ke sekolah tersebut. */
+  lockedSchoolId?: number;
+  /** Batasi role yang boleh dipilih (mis. guru: teacher/student). */
+  allowedRoles?: UserRole[];
 }
 
-export function UserFormFields({ form, mode }: UserFormFieldsProps) {
+export function UserFormFields({
+  form,
+  mode,
+  lockedSchoolId,
+  allowedRoles,
+}: UserFormFieldsProps) {
   const role = Form.useWatch<UserRole | undefined>("role", form);
   const schoolId = Form.useWatch<number | undefined>("school_id", form);
 
@@ -22,10 +31,16 @@ export function UserFormFields({ form, mode }: UserFormFieldsProps) {
     error: classesError,
   } = useClasses({ school_id: schoolId }, role === "student");
 
-  const schoolOptions = schools.map((s) => ({
-    label: s.school_name,
-    value: s.id,
-  }));
+  const roleOptions = allowedRoles
+    ? USER_ROLES.filter((r) => allowedRoles.includes(r.value))
+    : USER_ROLES;
+
+  const schoolOptions = schools
+    .filter((s) => !lockedSchoolId || s.id === lockedSchoolId)
+    .map((s) => ({
+      label: s.school_name,
+      value: s.id,
+    }));
 
   const classOptions = classes.map((c) => ({
     label: `${c.class_name} (${c.class_code})`,
@@ -81,9 +96,12 @@ export function UserFormFields({ form, mode }: UserFormFieldsProps) {
       >
         <Select
           placeholder="Pilih role"
-          options={USER_ROLES}
+          options={roleOptions}
           onChange={() => {
-            form.setFieldsValue({ school_id: undefined, class_id: undefined });
+            form.setFieldsValue({
+              school_id: lockedSchoolId,
+              class_id: undefined,
+            });
           }}
         />
       </Form.Item>
@@ -98,6 +116,7 @@ export function UserFormFields({ form, mode }: UserFormFieldsProps) {
             placeholder="Pilih sekolah"
             loading={schoolsLoading}
             showSearch
+            disabled={!!lockedSchoolId}
             optionFilterProp="label"
             options={schoolOptions}
             onChange={() => form.setFieldValue("class_id", undefined)}

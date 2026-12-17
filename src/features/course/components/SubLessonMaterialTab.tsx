@@ -41,9 +41,13 @@ interface MaterialFormValues {
 
 export interface SubLessonMaterialTabProps {
   courseId: number;
+  readOnly?: boolean;
 }
 
-export function SubLessonMaterialTab({ courseId }: SubLessonMaterialTabProps) {
+export function SubLessonMaterialTab({
+  courseId,
+  readOnly = false,
+}: SubLessonMaterialTabProps) {
   const { message } = App.useApp();
 
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -318,13 +322,15 @@ export function SubLessonMaterialTab({ courseId }: SubLessonMaterialTabProps) {
           loading={loadingSub}
           style={{ borderRadius: 8 }}
           extra={
-            <Button
-              type="link"
-              icon={<PlusOutlined />}
-              onClick={openSubCreate}
-            >
-              Tambah Sub Lesson
-            </Button>
+            readOnly ? undefined : (
+              <Button
+                type="link"
+                icon={<PlusOutlined />}
+                onClick={openSubCreate}
+              >
+                Tambah Sub Lesson
+              </Button>
+            )
           }
         >
           {subLessons.length === 0 ? (
@@ -357,22 +363,30 @@ export function SubLessonMaterialTab({ courseId }: SubLessonMaterialTabProps) {
                       type="link"
                       onClick={() => void handleSelectSubLesson(sub.id)}
                     >
-                      Kelola Material
+                      {readOnly ? "Lihat Material" : "Kelola Material"}
                     </Button>
-                    <Button
-                      type="link"
-                      icon={<EditOutlined />}
-                      onClick={() => openSubEdit(sub)}
-                    />
-                    <Popconfirm
-                      title="Hapus sub lesson ini?"
-                      okText="Hapus"
-                      cancelText="Batal"
-                      okButtonProps={{ danger: true }}
-                      onConfirm={() => handleSubDelete(sub)}
-                    >
-                      <Button type="link" danger icon={<DeleteOutlined />} />
-                    </Popconfirm>
+                    {!readOnly && (
+                      <>
+                        <Button
+                          type="link"
+                          icon={<EditOutlined />}
+                          onClick={() => openSubEdit(sub)}
+                        />
+                        <Popconfirm
+                          title="Hapus sub lesson ini?"
+                          okText="Hapus"
+                          cancelText="Batal"
+                          okButtonProps={{ danger: true }}
+                          onConfirm={() => handleSubDelete(sub)}
+                        >
+                          <Button
+                            type="link"
+                            danger
+                            icon={<DeleteOutlined />}
+                          />
+                        </Popconfirm>
+                      </>
+                    )}
                   </Space>
                 </div>
               ))}
@@ -387,13 +401,15 @@ export function SubLessonMaterialTab({ courseId }: SubLessonMaterialTabProps) {
           loading={loadingMat}
           style={{ borderRadius: 8 }}
           extra={
-            <Button
-              type="link"
-              icon={<PlusOutlined />}
-              onClick={openMatCreate}
-            >
-              Tambah Material
-            </Button>
+            readOnly ? undefined : (
+              <Button
+                type="link"
+                icon={<PlusOutlined />}
+                onClick={openMatCreate}
+              >
+                Tambah Material
+              </Button>
+            )
           }
         >
           {materials.length === 0 ? (
@@ -420,20 +436,28 @@ export function SubLessonMaterialTab({ courseId }: SubLessonMaterialTabProps) {
                     </Space>
                   </div>
                   <Space size={0}>
-                    <Button
-                      type="link"
-                      icon={<EditOutlined />}
-                      onClick={() => openMatEdit(mat)}
-                    />
-                    <Popconfirm
-                      title="Hapus material ini?"
-                      okText="Hapus"
-                      cancelText="Batal"
-                      okButtonProps={{ danger: true }}
-                      onConfirm={() => handleMatDelete(mat)}
-                    >
-                      <Button type="link" danger icon={<DeleteOutlined />} />
-                    </Popconfirm>
+                    {!readOnly && (
+                      <>
+                        <Button
+                          type="link"
+                          icon={<EditOutlined />}
+                          onClick={() => openMatEdit(mat)}
+                        />
+                        <Popconfirm
+                          title="Hapus material ini?"
+                          okText="Hapus"
+                          cancelText="Batal"
+                          okButtonProps={{ danger: true }}
+                          onConfirm={() => handleMatDelete(mat)}
+                        >
+                          <Button
+                            type="link"
+                            danger
+                            icon={<DeleteOutlined />}
+                          />
+                        </Popconfirm>
+                      </>
+                    )}
                   </Space>
                 </div>
               ))}

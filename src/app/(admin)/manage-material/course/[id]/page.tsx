@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import CourseDetail from "@/features/course/components/CourseDetail";
-import { AdminGuard } from "@/features/auth/components/AdminGuard";
+import { RoleGuard } from "@/features/auth/components/RoleGuard";
 
 export default async function Page({
   params,
@@ -10,9 +10,9 @@ export default async function Page({
   const { id } = await params;
   return (
     <Suspense fallback={null}>
-      <AdminGuard>
+      <RoleGuard allow={["admin", "teacher"]}>
         <CourseDetail courseId={Number(id)} />
-      </AdminGuard>
+      </RoleGuard>
     </Suspense>
   );
 }

@@ -7,6 +7,7 @@ import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { MasterTemplate } from "@/components/templates/MasterTemplate";
 import { MasterFormModal } from "@/components/fragments/MasterFormModal";
 import { Button } from "@/components/ui/Button";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { useKelas } from "../hooks/useKelas";
 import { KelasFormFields } from "./KelasFormFields";
 import type {
@@ -25,6 +26,8 @@ interface KelasFormValues {
 
 export default function MasterKelas() {
   const { message } = App.useApp();
+  const { user, isTeacher } = useAuthUser();
+  const lockedSchoolId = isTeacher ? user?.school_id ?? undefined : undefined;
   const { classes, loading, error, createClass, updateClass, deleteClass } =
     useKelas();
 
@@ -141,14 +144,22 @@ export default function MasterKelas() {
     [editing],
   );
 
+  const createInitialValues = useMemo(
+    () =>
+      lockedSchoolId
+        ? ({ school_id: lockedSchoolId } as unknown as KelasFormValues)
+        : undefined,
+    [lockedSchoolId],
+  );
+
   const handleSubmit = async (values: KelasFormValues) => {
     setSubmitting(true);
     try {
       if (modalMode === "create") {
-        await createClass(buildCreatePayload(values));
+        await createClass(buildCreatePayload(values, lockedSchoolId));
         message.success("Kelas berhasil dibuat");
       } else if (editing) {
-        await updateClass(editing.id, buildUpdatePayload(values));
+        await updateClass(editing.id, buildUpdatePayload(values, lockedSchoolId));
         message.success("Kelas berhasil diperbarui");
       }
       closeModal();
@@ -180,30 +191,38 @@ export default function MasterKelas() {
         mode={modalMode}
         title={modalMode === "create" ? "Tambah Kelas" : "Edit Kelas"}
         form={form}
-        initialValues={editInitialValues}
+        initialValues={
+          modalMode === "create" ? createInitialValues : editInitialValues
+        }
         onCancel={closeModal}
         onSubmit={handleSubmit}
         submitLoading={submitting}
-        fields={<KelasFormFields />}
+        fields={<KelasFormFields lockedSchoolId={lockedSchoolId} />}
       />
     </>
   );
 }
 
-function buildCreatePayload(values: KelasFormValues): CreateKelasDTO {
+function buildCreatePayload(
+  values: KelasFormValues,
+  lockedSchoolId?: number,
+): CreateKelasDTO {
   return {
     class_name: values.class_name.trim(),
     class_code: values.class_code.trim(),
-    school_id: values.school_id,
+    school_id: values.school_id ?? lockedSchoolId!,
     teacher_id: values.teacher_id ?? null,
   };
 }
 
-function buildUpdatePayload(values: KelasFormValues): UpdateKelasDTO {
+function buildUpdatePayload(
+  values: KelasFormValues,
+  lockedSchoolId?: number,
+): UpdateKelasDTO {
   return {
     class_name: values.class_name.trim(),
     class_code: values.class_code.trim(),
-    school_id: values.school_id,
+    school_id: values.school_id ?? lockedSchoolId!,
     teacher_id: values.teacher_id ?? null,
     isactive: values.isactive,
   };
