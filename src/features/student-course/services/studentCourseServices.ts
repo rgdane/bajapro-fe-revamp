@@ -1,13 +1,47 @@
 import { apiRequest } from "@/lib/apiClient";
 import { courseServices } from "@/features/course/services/courseServices";
 import type {
+  CodeRunResult,
+  CourseDetail,
+  CourseLessonTree,
   CourseProgress,
   StudentCourse,
   StudentDashboard,
+  StudentProgressItem,
+  SubmitTestPayload,
 } from "../types/studentCourseTypes";
 
 export const studentCourseServices = {
   getAllCourses: () => courseServices.getCourses(),
+
+  getCourseDetail: (courseId: number) =>
+    apiRequest<CourseDetail>(`/courses/${courseId}`),
+
+  getMaterialTree: (courseId: number, levelId: number) =>
+    apiRequest<CourseLessonTree[]>("/materials/tree", {
+      query: { courseId, levelId },
+    }),
+
+  getProgress: (courseId: number) =>
+    apiRequest<StudentProgressItem[]>("/progress", { query: { courseId } }),
+
+  runCode: (questionId: number, code: string, user: string) =>
+    apiRequest<CodeRunResult>(`/code_questions/${questionId}/run`, {
+      method: "POST",
+      body: { code, code_question_id: questionId, user },
+    }),
+
+  submitTest: (questionId: number, payload: SubmitTestPayload) =>
+    apiRequest<{ success: boolean; message: string }>(
+      `/code_questions/${questionId}/submit`,
+      { method: "POST", body: payload },
+    ),
+
+  completeProgress: (subLessonId: number, status = "completed") =>
+    apiRequest<StudentProgressItem>("/progress/complete", {
+      method: "POST",
+      body: { sub_lesson_id: subLessonId, status },
+    }),
 
   getDashboard: () => apiRequest<StudentDashboard>("/student/dashboard"),
 

@@ -32,6 +32,110 @@ export interface CourseProgress {
   badge?: BadgeRef | null;
 }
 
+export interface CourseLevel {
+  id: number;
+  level_name: string;
+  description: string;
+  isactive: boolean;
+  lessonCount: number;
+  subLessonCount: number;
+  isLocked: boolean;
+}
+
+export interface CourseDetail extends Course {
+  levels: CourseLevel[];
+}
+
+export interface CourseMaterialContent {
+  id: number;
+  sub_lesson_id: number;
+  title: string;
+  materials: string;
+  url_video: string;
+  content_position: number;
+  published: boolean;
+  isactive: boolean;
+}
+
+export interface CourseCodeQuestionContent {
+  id: number;
+  sub_lesson_id: number;
+  code_question: string;
+  image: string;
+  score: number;
+  hint: string;
+  isactive: boolean;
+}
+
+export interface CourseEssayQuestionContent {
+  id: number;
+  sub_lesson_id: number;
+  code_question_id: number;
+  essay_question: string;
+  answer: string;
+  answer_2: string;
+  answer_3: string;
+  answer_4: string;
+  isactive: boolean;
+}
+
+export interface CourseSubLessonTree {
+  id: number;
+  lesson_id: number;
+  title: string;
+  order_position: number;
+  isactive: boolean;
+  materials: CourseMaterialContent[];
+  codeQuestion: CourseCodeQuestionContent | null;
+  essayQuestions: CourseEssayQuestionContent[];
+}
+
+export interface CourseLessonTree {
+  id: number;
+  course_id: number;
+  level_id: number;
+  title: string;
+  description: string;
+  position: number;
+  img_thumbnail: string;
+  published: boolean;
+  isactive: boolean;
+  sublessons: CourseSubLessonTree[];
+}
+
+export interface StudentProgressItem {
+  id: number;
+  user_id: number;
+  course_id: number;
+  sub_lesson_id: number;
+  status: string;
+}
+
+export interface CodeRunResult {
+  success: boolean;
+  result: {
+    status: string;
+    output: string;
+    message: string;
+    passed: boolean;
+    point: number;
+    can_submit: boolean;
+  };
+  question_id: number;
+  class_name: string;
+}
+
+export interface SubmitTestPayload {
+  code_question_id: number;
+  sub_lesson_id: number;
+  course_id: number;
+  level_id: number;
+  score: number;
+  code_explain: string;
+  answer: string[];
+  essay_question_id: number[];
+}
+
 export interface StudentDashboard {
   enrolledCount: number;
   overallProgress: number;

@@ -226,6 +226,21 @@ body {
   transform: translateY(-6px);
   box-shadow: 0 12px 28px rgba(83, 29, 171, 0.12) !important;
 }
+
+.student-level-center-line {
+  border-left: 3px dashed #c4b5fd;
+}
+
+.student-level-card-hover {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.student-level-card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(91, 33, 182, 0.12);
+}
 /* ====================================================
    RICH TEXT EDITOR (TipTap)
    ==================================================== */

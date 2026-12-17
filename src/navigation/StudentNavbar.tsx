@@ -59,7 +59,8 @@ const StudentNavbar: React.FC<StudentNavbarProps> = ({ setMobileOpen }) => {
   ];
 
   let pageTitle = "Course";
-  if (pathname.includes("/student/level")) pageTitle = "Level";
+  if (pathname.includes("/student/material")) pageTitle = "Materi";
+  else if (pathname.includes("/student/level")) pageTitle = "Level";
   else if (pathname.includes("/student/report")) pageTitle = "Report";
   else if (pathname.includes("/student/profile")) pageTitle = "Profile";
   else if (pathname.includes("/student/dashboard")) pageTitle = "Dashboard";
