@@ -136,6 +136,51 @@ export interface SubmitTestPayload {
   essay_question_id: number[];
 }
 
+export interface CourseReportSubLesson {
+  id: number;
+  lesson_id: number;
+  title: string;
+  order_position: number;
+  isactive: boolean;
+}
+
+export interface CourseReportItem {
+  sublesson: CourseReportSubLesson;
+  readScore: number;
+  codingScore: number;
+  essayScore: number;
+  totalScore: number;
+  status: string;
+}
+
+export interface CourseReportCourse {
+  id: number;
+  course_name: string;
+  description: string;
+  img_thumbnail: string;
+  published: boolean;
+  isactive: boolean;
+}
+
+export interface CourseReportStudentCourse {
+  id: number;
+  student_id: number;
+  course_id: number;
+  total_score: number;
+  badge_id: number;
+  isactive: boolean;
+}
+
+export interface CourseReport {
+  course: CourseReportCourse | null;
+  studentCourse: CourseReportStudentCourse | null;
+  badge: BadgeRef | null;
+  reportData: CourseReportItem[];
+  finishedTests: number;
+  totalTests: number;
+  progressPercent: number;
+}
+
 export interface StudentDashboard {
   enrolledCount: number;
   overallProgress: number;

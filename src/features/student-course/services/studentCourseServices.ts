@@ -5,6 +5,7 @@ import type {
   CourseDetail,
   CourseLessonTree,
   CourseProgress,
+  CourseReport,
   StudentCourse,
   StudentDashboard,
   StudentProgressItem,
@@ -44,6 +45,11 @@ export const studentCourseServices = {
     }),
 
   getDashboard: () => apiRequest<StudentDashboard>("/student/dashboard"),
+
+  getCourseReport: (courseId: number) =>
+    apiRequest<CourseReport>("/student/course-report", {
+      query: { courseId },
+    }),
 
   getMyCourses: (preload = true) =>
     apiRequest<StudentCourse[]>("/student/my_courses", {
