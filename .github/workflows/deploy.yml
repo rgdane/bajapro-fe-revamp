@@ -31,8 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH (jump host)
+        env:
+          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
         uses: appleboy/ssh-action@v1.2.2
         with:
+          envs: BACKEND_BASE_URL
           # Target (server dalam) — diakses lewat bastion
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
@@ -64,6 +67,13 @@ jobs:
             echo "==> Pull main"
             git fetch origin main
             git checkout -f -B main origin/main
+
+            echo "==> Tulis .env dari GitHub Secrets"
+            umask 077
+            {
+              printf 'BACKEND_BASE_URL=%s\n' "$BACKEND_BASE_URL"
+            } > .env.tmp
+            mv .env.tmp .env
 
             docker network inspect bajapro >/dev/null 2>&1 || docker network create bajapro
             docker compose up -d --build
