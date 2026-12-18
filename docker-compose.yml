@@ -15,7 +15,7 @@ services:
       dockerfile: Dockerfile
       args:
         BACKEND_BASE_URL: http://backend:8080/api/v1
-    container_name: bajapro-frontend
+    container_name: bajapro-frontend-v3
     restart: unless-stopped
     environment:
       # Server-only (dibaca runtime oleh route handler/proxy di jaringan bersama).
