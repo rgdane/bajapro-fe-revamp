@@ -204,4 +204,53 @@ export interface StudentDashboard {
   }>;
 }
 
-export type { Course, Lesson, SubLesson, Material };
+export type { Course, Lesson, SubLesson, Material };export interface SubLessonReportEssayQuestion {
+  id: number;
+  sub_lesson_id: number;
+  code_question_id: number;
+  essay_question: string;
+  answer_key?: string;
+  isactive: boolean;
+}
+
+export interface SubLessonReportEssayAnswer {
+  id: number;
+  user_id: number;
+  essay_question_id: number;
+  answer: string;
+  konteks_penjelasan: number;
+  keruntutan: number;
+  kebenaran: number;
+  teacher_notes: string;
+  is_approved_by_teacher: boolean;
+  isactive: boolean;
+}
+
+export interface SubLessonReportEssayDetail {
+  question: SubLessonReportEssayQuestion;
+  answer: SubLessonReportEssayAnswer | null;
+  score: number;
+}
+
+export interface SubLessonReportCodeLog {
+  id: number;
+  message: string;
+  time_count: number;
+  is_error: boolean;
+}
+
+export interface SubLessonReport {
+  course: { id: number; course_name: string; description?: string; img_thumbnail?: string } | null;
+  sublesson: { id: number; lesson_id: number; title: string } | null;
+  progress: { id: number; status: string } | null;
+  status: string;
+  readScore: number;
+  codingScore: number;
+  essayScore: number;
+  totalScore: number;
+  codeQuestion: { id: number; code_question: string; hint?: string } | null;
+  codeAnswer: { id: number; is_code_right: boolean; exploring_score: number; answer?: string } | null;
+  codeLogs: SubLessonReportCodeLog[];
+  essayDetails: SubLessonReportEssayDetail[];
+  user: { id: number; class_id: number | null; name: string } | null;
+}

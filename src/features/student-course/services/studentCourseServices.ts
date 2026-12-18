@@ -9,6 +9,7 @@ import type {
   StudentCourse,
   StudentDashboard,
   StudentProgressItem,
+  SubLessonReport,
   SubmitTestPayload,
 } from "../types/studentCourseTypes";
 
@@ -49,6 +50,17 @@ export const studentCourseServices = {
   getCourseReport: (courseId: number) =>
     apiRequest<CourseReport>("/student/course-report", {
       query: { courseId },
+    }),
+
+  getSubLessonReport: (courseId: number, subLessonId: number) =>
+    apiRequest<SubLessonReport>("/student/sublesson-report", {
+      query: { courseId, subLessonId },
+    }),
+
+  updateEssayAnswer: (answerId: number, answer: string) =>
+    apiRequest<{ id: number; answer: string }>(`/essay_answer/${answerId}`, {
+      method: "PATCH",
+      body: { answer },
     }),
 
   getMyCourses: (preload = true) =>
