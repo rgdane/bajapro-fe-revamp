@@ -25,6 +25,12 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run build
+        env:
+          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
+          NEXT_PUBLIC_APP_NAME: ${{ secrets.NEXT_PUBLIC_APP_NAME }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_WS_URL: ${{ secrets.NEXT_PUBLIC_WS_URL }}
+          NEXT_PUBLIC_ENCRYPTION_KEY: ${{ secrets.NEXT_PUBLIC_ENCRYPTION_KEY }}
 
   deploy:
     needs: ci
@@ -33,9 +39,13 @@ jobs:
       - name: Deploy via SSH (jump host)
         env:
           BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
+          NEXT_PUBLIC_APP_NAME: ${{ secrets.NEXT_PUBLIC_APP_NAME }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_WS_URL: ${{ secrets.NEXT_PUBLIC_WS_URL }}
+          NEXT_PUBLIC_ENCRYPTION_KEY: ${{ secrets.NEXT_PUBLIC_ENCRYPTION_KEY }}
         uses: appleboy/ssh-action@v1.2.2
         with:
-          envs: BACKEND_BASE_URL
+          envs: BACKEND_BASE_URL,NEXT_PUBLIC_APP_NAME,NEXT_PUBLIC_API_URL,NEXT_PUBLIC_WS_URL,NEXT_PUBLIC_ENCRYPTION_KEY
           # Target (server dalam) — diakses lewat bastion
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
@@ -72,6 +82,10 @@ jobs:
             umask 077
             {
               printf 'BACKEND_BASE_URL=%s\n' "$BACKEND_BASE_URL"
+              printf 'NEXT_PUBLIC_APP_NAME=%s\n' "$NEXT_PUBLIC_APP_NAME"
+              printf 'NEXT_PUBLIC_API_URL=%s\n' "$NEXT_PUBLIC_API_URL"
+              printf 'NEXT_PUBLIC_WS_URL=%s\n' "$NEXT_PUBLIC_WS_URL"
+              printf 'NEXT_PUBLIC_ENCRYPTION_KEY=%s\n' "$NEXT_PUBLIC_ENCRYPTION_KEY"
             } > .env.tmp
             mv .env.tmp .env
 
