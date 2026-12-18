@@ -1,6 +1,7 @@
 node_modules
 .next
 .git
+.github
 .gitignore
 npm-debug.log
 Dockerfile
@@ -8,4 +9,4 @@ Dockerfile
 docs
 README.md
 tsconfig.tsbuildinfo
-.env.local
+.env*
