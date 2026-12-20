@@ -96,7 +96,6 @@ export const allMenuItems: MenuItem[] = [
       { key: "sekolah", icon: <ApartmentOutlined />, label: "Sekolah" },
       { key: "user", icon: <TeamOutlined />, label: "Users" },
       { key: "approval", icon: <AppstoreAddOutlined />, label: "Approval" },
-      { key: "permission", icon: <SettingOutlined />, label: "Permission" },
     ],
   },
   {
