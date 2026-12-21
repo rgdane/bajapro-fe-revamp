@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   App,
+  Button,
   Layout,
   Breadcrumb,
   Space,
@@ -12,8 +13,17 @@ import {
   Dropdown,
   MenuProps,
 } from "antd";
-import { DownOutlined, UserOutlined, LogoutOutlined } from "@ant-design/icons";
+import {
+  DownOutlined,
+  HomeOutlined,
+  UserOutlined,
+  LogoutOutlined,
+} from "@ant-design/icons";
 import { authServices } from "@/features/auth/services/authServices";
+import {
+  resetAuthUserCache,
+  useAuthUser,
+} from "@/features/auth/hooks/useAuthUser";
 
 const { Header: AntHeader } = Layout;
 const { Text } = Typography;
@@ -29,23 +39,15 @@ export const Header: React.FC = () => {
   const { message } = App.useApp();
   const title = titleFromPath(pathname);
 
-  const [name, setName] = useState("Administrator");
+  const { user } = useAuthUser();
+  const name = user?.name ?? "Administrator";
   const [loggingOut, setLoggingOut] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    authServices.getProfile().then((profile) => {
-      if (active && profile?.name) setName(profile.name);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
       await authServices.logout();
+      resetAuthUserCache();
       router.replace("/login");
       router.refresh();
     } catch {
@@ -60,6 +62,7 @@ export const Header: React.FC = () => {
       key: "profile",
       icon: <UserOutlined />,
       label: "Profil Saya",
+      onClick: () => router.push("/profile"),
     },
     {
       key: "logout",
@@ -83,14 +86,24 @@ export const Header: React.FC = () => {
         height: "72px",
       }}
     >
-      <Breadcrumb
-        style={{ fontSize: "15px" }}
-        items={[
-          {
-            title: <span style={{ color: "#531DAB", fontWeight: 600 }}>{title}</span>,
-          },
-        ]}
-      />
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <Button
+          type="text"
+          icon={<HomeOutlined />}
+          onClick={() => router.push("/dashboard")}
+          style={{ color: "#531DAB", fontWeight: 600 }}
+        >
+          Home
+        </Button>
+        <Breadcrumb
+          style={{ fontSize: "15px" }}
+          items={[
+            {
+              title: <span style={{ color: "#531DAB", fontWeight: 600 }}>{title}</span>,
+            },
+          ]}
+        />
+      </div>
 
       <Dropdown menu={{ items }} trigger={["click"]}>
         <Space style={{ cursor: "pointer", gap: "8px" }}>

@@ -6,6 +6,7 @@ import type { MenuProps } from "antd";
 import { usePathname, useRouter } from "next/navigation";
 import {
   DownOutlined,
+  HomeOutlined,
   LogoutOutlined,
   MenuOutlined,
   UserOutlined,
@@ -92,6 +93,14 @@ const StudentNavbar: React.FC<StudentNavbarProps> = ({ setMobileOpen }) => {
             />
           </div>
         )}
+        <Button
+          type="text"
+          icon={<HomeOutlined />}
+          onClick={() => router.push("/student/dashboard")}
+          style={{ color: "#531DAB", fontWeight: 600 }}
+        >
+          Home
+        </Button>
         <div className="hidden md:block" style={{ width: 44 }} />
       </div>
 

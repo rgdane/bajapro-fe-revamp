@@ -7,6 +7,19 @@ export interface AuthUser {
   role: AuthRole;
   school_id?: number | null;
   class_id?: number | null;
+  is_password_default?: boolean;
+  school?: { school_name?: string } | null;
+  class?: { class_name?: string } | null;
+}
+
+export interface UpdateProfilePayload {
+  name: string;
+  email: string;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
 }
 
 export interface LoginPayload {

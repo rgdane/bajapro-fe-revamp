@@ -24,7 +24,7 @@ async function proxy(
     cache: "no-store",
   };
   if (req.method !== "GET" && req.method !== "HEAD") {
-    init.body = await req.text();
+    init.body = await req.arrayBuffer();
   }
 
   const res = await fetch(target, init);

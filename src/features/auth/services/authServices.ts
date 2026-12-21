@@ -1,9 +1,12 @@
+import { apiRequest } from "@/lib/apiClient";
 import type {
   AuthUser,
+  ChangePasswordPayload,
   LoginPayload,
   LoginResult,
   RegisterPayload,
   RegisterResult,
+  UpdateProfilePayload,
 } from "../types/authTypes";
 
 export const authServices = {
@@ -49,6 +52,21 @@ export const authServices = {
       | { success: boolean; data?: AuthUser }
       | null;
     return json?.data ?? null;
+  },
+
+  updateProfile: async (payload: UpdateProfilePayload): Promise<AuthUser> => {
+    const res = await apiRequest<AuthUser>("/auth/profile", {
+      method: "PUT",
+      body: payload,
+    });
+    return res.data;
+  },
+
+  changePassword: async (payload: ChangePasswordPayload): Promise<void> => {
+    await apiRequest<string>("/auth/profile/change-password", {
+      method: "POST",
+      body: payload,
+    });
   },
 };
 
