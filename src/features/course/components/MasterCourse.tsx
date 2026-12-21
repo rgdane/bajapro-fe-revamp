@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { useCourse } from "../hooks/useCourse";
 import type { Course } from "../types/courseTypes";
+import { resolveImageUrl } from "@/lib/imageUrl";
 
 export default function MasterCourse() {
   const router = useRouter();
@@ -59,7 +60,7 @@ export default function MasterCourse() {
         render: (_, record) =>
           record.img_thumbnail ? (
             <Image
-              src={record.img_thumbnail}
+              src={resolveImageUrl(record.img_thumbnail)}
               alt={record.course_name}
               width={72}
               height={48}

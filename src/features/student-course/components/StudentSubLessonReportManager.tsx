@@ -19,31 +19,69 @@ import {
 import {
   ArrowLeftOutlined,
   CheckOutlined,
+  CloseCircleOutlined,
   EditOutlined,
   ExclamationCircleFilled,
 } from "@ant-design/icons";
+import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { useStudentSubLessonReport } from "../hooks/useStudentSubLessonReport";
 import type { SubLessonReportEssayDetail } from "../types/studentCourseTypes";
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
+export interface StudentSubLessonReportManagerProps {
+  courseId: number;
+  subLessonId: number;
+  studentId?: number;
+  readOnly?: boolean;
+  backHref?: string;
+}
+
 export default function StudentSubLessonReportManager({
   courseId,
   subLessonId,
-}: {
-  courseId: number;
-  subLessonId: number;
-}) {
+  studentId,
+  readOnly = false,
+  backHref,
+}: StudentSubLessonReportManagerProps) {
   const router = useRouter();
   const { message } = App.useApp();
-  const { data, loading, error, updating, updateEssayAnswer } =
-    useStudentSubLessonReport(courseId, subLessonId);
+  const { isTeacher, isAdmin } = useAuthUser();
+  const { data, loading, error, updating, updateEssayAnswer, reviewEssayAnswer } =
+    useStudentSubLessonReport(courseId, subLessonId, studentId);
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingAnswer, setEditingAnswer] =
     useState<SubLessonReportEssayDetail | null>(null);
   const [newAnswerText, setNewAnswerText] = useState("");
+
+  const [reviewTarget, setReviewTarget] =
+    useState<SubLessonReportEssayDetail | null>(null);
+  const [reviewNotes, setReviewNotes] = useState("");
+
+  const canReview =
+    readOnly && (isTeacher || isAdmin) && Boolean(studentId);
+
+  const openReviewModal = (record: SubLessonReportEssayDetail) => {
+    setReviewTarget(record);
+    setReviewNotes(record.answer?.teacher_notes ?? "");
+  };
+
+  const handleSubmitReview = async (isApproved: boolean) => {
+    if (!reviewTarget?.answer) return;
+    try {
+      await reviewEssayAnswer(reviewTarget.answer.id, isApproved, reviewNotes.trim());
+      message.success(
+        isApproved
+          ? "Jawaban disetujui!"
+          : "Persetujuan jawaban dibatalkan.",
+      );
+      setReviewTarget(null);
+    } catch (e) {
+      message.error(e instanceof Error ? e.message : "Gagal menyimpan penilaian.");
+    }
+  };
 
   useEffect(() => {
     if (error) message.error(error);
@@ -135,7 +173,7 @@ export default function StudentSubLessonReportManager({
             <Button
               type="text"
               icon={<ArrowLeftOutlined />}
-              onClick={() => router.push(`/student/report/${courseId}`)}
+              onClick={() => router.push(backHref ?? `/student/report/${courseId}`)}
               style={{
                 color: "#FFFFFF",
                 fontWeight: 700,
@@ -773,7 +811,7 @@ export default function StudentSubLessonReportManager({
                             </div>
                           )}
 
-                          {hasClass && !isApproved && record.answer && (
+                          {!readOnly && hasClass && !isApproved && record.answer && (
                             <div
                               style={{
                                 marginTop: 16,
@@ -794,6 +832,56 @@ export default function StudentSubLessonReportManager({
                               >
                                 Edit Jawaban
                               </Button>
+                            </div>
+                          )}
+
+                          {canReview && record.answer && (
+                            <div
+                              style={{
+                                marginTop: 16,
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                gap: 12,
+                                flexWrap: "wrap",
+                              }}
+                            >
+                              <Tag
+                                color={isApproved ? "success" : "warning"}
+                                style={{
+                                  borderRadius: 9999,
+                                  fontWeight: 700,
+                                  margin: 0,
+                                }}
+                              >
+                                {isApproved ? "Disetujui" : "Menunggu Penilaian"}
+                              </Tag>
+                              {isApproved ? (
+                                <Button
+                                  danger
+                                  icon={<CloseCircleOutlined />}
+                                  onClick={() => openReviewModal(record)}
+                                  loading={updating}
+                                  style={{ borderRadius: 8, fontWeight: 600 }}
+                                >
+                                  Batalkan Persetujuan
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="primary"
+                                  icon={<CheckOutlined />}
+                                  onClick={() => openReviewModal(record)}
+                                  loading={updating}
+                                  style={{
+                                    backgroundColor: "#531DAB",
+                                    borderColor: "#531DAB",
+                                    borderRadius: 8,
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  Setujui Jawaban
+                                </Button>
+                              )}
                             </div>
                           )}
                         </Card>
@@ -858,6 +946,96 @@ export default function StudentSubLessonReportManager({
             value={newAnswerText}
             onChange={(e) => setNewAnswerText(e.target.value)}
             placeholder="Ketik jawabanmu disini..."
+            style={{ borderRadius: 8 }}
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        title={
+          reviewTarget?.answer?.is_approved_by_teacher
+            ? "Batalkan Persetujuan Jawaban"
+            : "Setujui Jawaban Siswa"
+        }
+        open={Boolean(reviewTarget)}
+        onCancel={() => setReviewTarget(null)}
+        footer={[
+          <Button
+            key="cancel"
+            onClick={() => setReviewTarget(null)}
+            style={{ borderRadius: 8 }}
+          >
+            Batal
+          </Button>,
+          reviewTarget?.answer?.is_approved_by_teacher ? (
+            <Button
+              key="unapprove"
+              danger
+              loading={updating}
+              onClick={() => void handleSubmitReview(false)}
+              style={{ borderRadius: 8 }}
+            >
+              Batalkan Persetujuan
+            </Button>
+          ) : (
+            <Button
+              key="approve"
+              type="primary"
+              loading={updating}
+              onClick={() => void handleSubmitReview(true)}
+              style={{
+                backgroundColor: "#531DAB",
+                borderColor: "#531DAB",
+                borderRadius: 8,
+              }}
+            >
+              Setujui Jawaban
+            </Button>
+          ),
+        ]}
+      >
+        <div style={{ marginBottom: 16 }}>
+          <Text
+            style={{
+              fontWeight: 600,
+              display: "block",
+              marginBottom: 8,
+              color: "#374151",
+            }}
+          >
+            Jawaban Siswa
+          </Text>
+          <Paragraph
+            style={{
+              margin: 0,
+              padding: 12,
+              backgroundColor: "#F9FAFB",
+              border: "1px solid #E5E7EB",
+              borderRadius: 8,
+              color: "#1F2937",
+              fontSize: 13,
+              lineHeight: 1.5,
+            }}
+          >
+            {reviewTarget?.answer?.answer || "-"}
+          </Paragraph>
+        </div>
+        <div>
+          <Text
+            style={{
+              fontWeight: 600,
+              display: "block",
+              marginBottom: 8,
+              color: "#374151",
+            }}
+          >
+            Catatan Guru (opsional)
+          </Text>
+          <TextArea
+            rows={4}
+            value={reviewNotes}
+            onChange={(e) => setReviewNotes(e.target.value)}
+            placeholder="Tambahkan catatan untuk siswa..."
             style={{ borderRadius: 8 }}
           />
         </div>

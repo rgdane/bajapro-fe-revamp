@@ -20,6 +20,7 @@ import {
 } from "@ant-design/icons";
 import type { Course } from "@/features/course/types/courseTypes";
 import { useStudentCourses } from "../hooks/useStudentCourses";
+import { resolveImageUrl } from "@/lib/imageUrl";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -103,7 +104,7 @@ export default function StudentCourseManager() {
                         width: "100%",
                         height: 140,
                         borderRadius: 12,
-                        background: `url(${course.img_thumbnail}) center/cover no-repeat`,
+                        background: `url(${resolveImageUrl(course.img_thumbnail)}) center/cover no-repeat`,
                         backgroundColor: "#F3F4F6",
                         marginBottom: 16,
                       }}

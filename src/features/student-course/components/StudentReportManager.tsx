@@ -28,14 +28,35 @@ import type { CourseReportItem } from "../types/studentCourseTypes";
 
 const { Title, Text } = Typography;
 
-export default function StudentReportManager({ courseId }: { courseId: number }) {
+export interface StudentReportManagerProps {
+  courseId: number;
+  studentId?: number;
+  backHref?: string;
+  detailHref?: (subLessonId: number) => string;
+  subtitle?: string;
+}
+
+export default function StudentReportManager({
+  courseId,
+  studentId,
+  backHref,
+  detailHref,
+  subtitle = "Analisis detail performa dan nilai Anda dalam course ini.",
+}: StudentReportManagerProps) {
   const router = useRouter();
   const { message } = App.useApp();
-  const { data, loading, error } = useStudentReport(courseId);
+  const { data, loading, error } = useStudentReport(courseId, studentId);
 
   useEffect(() => {
     if (error) message.error(error);
   }, [error, message]);
+
+  const detailPath = useMemo(
+    () =>
+      detailHref ??
+      ((subLessonId: number) => `/student/report/${courseId}/${subLessonId}`),
+    [detailHref, courseId],
+  );
 
   const columns = useMemo<ColumnsType<CourseReportItem>>(
     () => [
@@ -134,9 +155,7 @@ export default function StudentReportManager({ courseId }: { courseId: number })
         render: (_text, record) => (
           <Button
             type="primary"
-            onClick={() =>
-              router.push(`/student/report/${courseId}/${record.sublesson.id}`)
-            }
+            onClick={() => router.push(detailPath(record.sublesson.id))}
             style={{
               backgroundColor: "#531DAB",
               borderRadius: 8,
@@ -149,7 +168,7 @@ export default function StudentReportManager({ courseId }: { courseId: number })
         ),
       },
     ],
-    [courseId, router],
+    [detailPath, router],
   );
 
   if (loading) {
@@ -198,14 +217,14 @@ export default function StudentReportManager({ courseId }: { courseId: number })
               </span>
             </Title>
             <Text style={{ color: "#6B7280", fontSize: 14 }}>
-              Analisis detail performa dan nilai Anda dalam course ini.
+              {subtitle}
             </Text>
           </Col>
           <Col>
             <Button
               type="primary"
               icon={<ArrowLeftOutlined />}
-              onClick={() => router.push(`/student/level/${courseId}`)}
+              onClick={() => router.push(backHref ?? `/student/level/${courseId}`)}
               style={{
                 backgroundColor: "#2563EB",
                 borderRadius: 8,

@@ -47,14 +47,14 @@ export const studentCourseServices = {
 
   getDashboard: () => apiRequest<StudentDashboard>("/student/dashboard"),
 
-  getCourseReport: (courseId: number) =>
+  getCourseReport: (courseId: number, studentId?: number) =>
     apiRequest<CourseReport>("/student/course-report", {
-      query: { courseId },
+      query: { courseId, ...(studentId ? { studentId } : {}) },
     }),
 
-  getSubLessonReport: (courseId: number, subLessonId: number) =>
+  getSubLessonReport: (courseId: number, subLessonId: number, studentId?: number) =>
     apiRequest<SubLessonReport>("/student/sublesson-report", {
-      query: { courseId, subLessonId },
+      query: { courseId, subLessonId, ...(studentId ? { studentId } : {}) },
     }),
 
   updateEssayAnswer: (answerId: number, answer: string) =>
@@ -62,6 +62,19 @@ export const studentCourseServices = {
       method: "PATCH",
       body: { answer },
     }),
+
+  reviewEssayAnswer: (
+    answerId: number,
+    isApprovedByTeacher: boolean,
+    teacherNotes: string,
+  ) =>
+    apiRequest<{ id: number; is_approved_by_teacher: boolean; teacher_notes: string }>(
+      `/essay_answer/${answerId}/review`,
+      {
+        method: "PATCH",
+        body: { is_approved_by_teacher: isApprovedByTeacher, teacher_notes: teacherNotes },
+      },
+    ),
 
   getMyCourses: (preload = true) =>
     apiRequest<StudentCourse[]>("/student/my_courses", {

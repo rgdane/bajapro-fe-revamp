@@ -48,8 +48,7 @@ const StudentSidebar: React.FC<StudentSidebarProps> = ({
     {
       key: "dashboard",
       icon: <DashboardOutlined style={{ fontSize: 18 }} />,
-      label: "Dashboard",
-      disabled: true,
+      label: <Link href="/student/dashboard">Dashboard</Link>,
     },
     {
       key: "course",
@@ -59,8 +58,7 @@ const StudentSidebar: React.FC<StudentSidebarProps> = ({
     {
       key: "leaderboard",
       icon: <BarChartOutlined style={{ fontSize: 18 }} />,
-      label: "Leaderboard",
-      disabled: true,
+      label: <Link href="/student/leaderboard">Leaderboard</Link>,
     },
   ];
 

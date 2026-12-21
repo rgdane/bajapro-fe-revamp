@@ -74,6 +74,7 @@ export interface UpdateUserDTO {
 
 export interface UserFilterParams {
   role?: string;
+  class_id?: number;
   preload?: boolean;
   limit?: number;
   cursor?: number;

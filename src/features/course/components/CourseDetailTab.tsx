@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { App, Button, Form, Image, Input, Space, Upload } from "antd";
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { uploadService } from "../services/uploadService";
+import { resolveImageUrl } from "@/lib/imageUrl";
 import type { Course, CreateCourseDTO } from "../types/courseTypes";
 
 interface CourseFormValues {
@@ -88,7 +89,7 @@ export function CourseDetailTab({
         <Space orientation="vertical" size={8}>
           {thumbnail ? (
             <Image
-              src={thumbnail}
+              src={resolveImageUrl(thumbnail)}
               alt="Thumbnail course"
               width={220}
               style={{ borderRadius: 8, objectFit: "cover" }}

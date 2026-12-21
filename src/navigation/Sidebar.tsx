@@ -119,8 +119,10 @@ export const allMenuItems: MenuItem[] = [
 ];
 
 const TEACHER_MENU: Record<string, Set<string>> = {
+  dashboard: new Set(),
   "manage-course": new Set(["course", "question"]),
   "manage-user": new Set(["kelas", "user"]),
+  "g-report": new Set(["hasil-belajar", "leaderboard"]),
 };
 
 function filterMenuForRole(items: MenuItem[], isTeacher: boolean): MenuItem[] {
@@ -129,9 +131,11 @@ function filterMenuForRole(items: MenuItem[], isTeacher: boolean): MenuItem[] {
     .filter((item) => TEACHER_MENU[item.key])
     .map((item) => ({
       ...item,
-      children: (item.children ?? []).filter((child) =>
-        TEACHER_MENU[item.key].has(child.key),
-      ),
+      children: item.children
+        ? item.children.filter((child) =>
+            TEACHER_MENU[item.key].has(child.key),
+          )
+        : undefined,
     }));
 }
 
