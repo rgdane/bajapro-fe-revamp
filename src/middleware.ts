@@ -1,10 +1,33 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 
 const AUTH_PATHS = ["/login", "/register", "/waiting-approval"];
 
-// Halaman yang boleh diakses tanpa login (landing + halaman auth).
 function isPublicPath(pathname: string): boolean {
   return pathname === "/" || AUTH_PATHS.some((p) => pathname.startsWith(p));
+}
+
+type Role = "admin" | "teacher" | "student";
+
+function roleHomePath(role: Role | null): string {
+  if (role === "teacher") return "/manage-material/course";
+  if (role === "student") return "/student/course";
+  return "/manage-user/user";
+}
+
+function getRoleFromToken(token: string): Role | null {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const json = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as {
+      role?: string;
+    };
+    if (json.role === "admin" || json.role === "teacher" || json.role === "student") {
+      return json.role;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export function middleware(req: NextRequest) {
@@ -13,7 +36,6 @@ export function middleware(req: NextRequest) {
   const isAuthPage = AUTH_PATHS.some((p) => pathname.startsWith(p));
   const isPublic = isPublicPath(pathname);
 
-  // Belum login dan mengakses halaman terlindungi -> ke /login
   if (!token && !isPublic) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
@@ -21,18 +43,27 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Sudah login tapi membuka halaman auth atau landing -> ke halaman utama
   if (token && (isAuthPage || pathname === "/")) {
+    const role = getRoleFromToken(token);
     const url = req.nextUrl.clone();
-    url.pathname = "/manage-user/user";
+    url.pathname = roleHomePath(role);
     url.search = "";
     return NextResponse.redirect(url);
+  }
+
+  if (token && (pathname.startsWith("/manage-") || pathname.startsWith("/dashboard") || pathname.startsWith("/badge"))) {
+    const role = getRoleFromToken(token);
+    if (role === "student") {
+      const url = req.nextUrl.clone();
+      url.pathname = "/student/course";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
 
   return NextResponse.next();
 }
 
-// Jalankan untuk semua route kecuali API, aset Next, dan file statis.
 export const config = {
   matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };
