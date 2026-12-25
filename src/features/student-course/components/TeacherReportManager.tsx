@@ -5,8 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { Alert, App, Card, Col, Empty, Row, Select, Spin, Typography } from "antd";
 import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { kelasServices } from "@/features/kelas/services/kelasServices";
+import { schoolServices } from "@/features/school/services/schoolServices";
 import { userServices } from "@/features/user/services/userServices";
 import type { Kelas } from "@/features/kelas/types/kelasTypes";
+import type { School } from "@/features/school/types/schoolTypes";
 import type { User } from "@/features/user/types/userTypes";
 import type { Course } from "@/features/course/types/courseTypes";
 import { studentCourseServices } from "../services/studentCourseServices";
@@ -31,6 +33,8 @@ export default function TeacherReportManager() {
   const [classes, setClasses] = useState<Kelas[]>([]);
   const [students, setStudents] = useState<User[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [schools, setSchools] = useState<School[]>([]);
+  const [schoolId, setSchoolId] = useState<number | undefined>();
   const [loading, setLoading] = useState(true);
   const [studentId, setStudentId] = useState<number | undefined>(() =>
     parseId(searchParams.get("studentId")),
@@ -47,11 +51,12 @@ export default function TeacherReportManager() {
     void (async () => {
       setLoading(true);
       try {
-        const [classRes, courseRes] = await Promise.all([
+        const [classRes, courseRes, schoolRes] = await Promise.all([
           kelasServices.getClasses(
             user.role === "teacher" ? { teacher_id: user.id } : {},
           ),
           studentCourseServices.getAllCourses(),
+          schoolServices.getSchools(),
         ]);
         const classList = classRes.data ?? [];
         const studentRes = await Promise.all(
@@ -67,6 +72,7 @@ export default function TeacherReportManager() {
         if (!active) return;
         setClasses(classList);
         setCourses(courseRes.data ?? []);
+        setSchools(schoolRes.data ?? []);
         setStudents(studentRes.flatMap((res) => res.data ?? []));
       } catch (err) {
         if (active) {
@@ -82,9 +88,32 @@ export default function TeacherReportManager() {
     };
   }, [authLoading, user, message]);
 
+  const studentSchoolId = useMemo(() => {
+    if (!studentId) return undefined;
+    const student = students.find((item) => item.id === studentId);
+    if (!student?.class_id) return undefined;
+    return classes.find((kelas) => kelas.id === student.class_id)?.school_id;
+  }, [classes, students, studentId]);
+
+  const effectiveSchoolId = schoolId ?? studentSchoolId;
+
+  const schoolOptions = useMemo(
+    () =>
+      schools
+        .filter((school) =>
+          classes.some((kelas) => kelas.school_id === school.id),
+        )
+        .map((school) => ({
+          label: school.school_name,
+          value: school.id,
+        })),
+    [classes, schools],
+  );
+
   const studentOptions = useMemo(
     () =>
       classes
+        .filter((kelas) => kelas.school_id === effectiveSchoolId)
         .map((kelas) => ({
           label: kelas.class_name,
           options: students
@@ -92,7 +121,7 @@ export default function TeacherReportManager() {
             .map((student) => ({ label: student.name, value: student.id })),
         }))
         .filter((group) => group.options.length > 0),
-    [classes, students],
+    [classes, students, effectiveSchoolId],
   );
 
   const courseOptions = useMemo(
@@ -144,22 +173,43 @@ export default function TeacherReportManager() {
         styles={{ body: { padding: 20 } }}
       >
         <Row gutter={[16, 16]}>
-          <Col xs={24} md={12}>
+          <Col xs={24} md={8}>
+            <Text style={{ display: "block", fontWeight: 700, marginBottom: 8 }}>
+              Sekolah
+            </Text>
+            <Select
+              style={{ width: "100%" }}
+              placeholder="Pilih sekolah"
+              showSearch
+              optionFilterProp="label"
+              value={effectiveSchoolId}
+              onChange={(value) => {
+                setSchoolId(value);
+                setStudentId(undefined);
+              }}
+              options={schoolOptions}
+              notFoundContent="Belum ada sekolah dengan kelas tersedia"
+            />
+          </Col>
+          <Col xs={24} md={8}>
             <Text style={{ display: "block", fontWeight: 700, marginBottom: 8 }}>
               Siswa
             </Text>
             <Select
               style={{ width: "100%" }}
-              placeholder="Pilih siswa"
+              placeholder={
+                effectiveSchoolId ? "Pilih siswa" : "Pilih sekolah terlebih dahulu"
+              }
               showSearch
               optionFilterProp="label"
               value={studentId}
+              disabled={!effectiveSchoolId}
               onChange={setStudentId}
               options={studentOptions}
               notFoundContent="Belum ada siswa di kelas Anda"
             />
           </Col>
-          <Col xs={24} md={12}>
+          <Col xs={24} md={8}>
             <Text style={{ display: "block", fontWeight: 700, marginBottom: 8 }}>
               Course
             </Text>
@@ -202,7 +252,7 @@ export default function TeacherReportManager() {
           variant="borderless"
           style={{ borderRadius: 16, border: "1px solid #E5E7EB" }}
         >
-          <Empty description="Pilih siswa dan course untuk melihat hasil belajar" />
+          <Empty description="Pilih sekolah, siswa, dan course untuk melihat hasil belajar" />
         </Card>
       )}
     </div>
