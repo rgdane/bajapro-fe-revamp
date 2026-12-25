@@ -1,8 +1,19 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Button, Card, Empty, Select, Spin, Tag, Typography } from "antd";
 import {
+  Button,
+  Card,
+  Empty,
+  Radio,
+  Select,
+  Spin,
+  Tag,
+  Typography,
+} from "antd";
+import {
+  FileExcelOutlined,
+  FilePdfOutlined,
   ReloadOutlined,
   TrophyFilled,
   UserOutlined,
@@ -10,8 +21,12 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import { Table } from "@/components/ui/Table";
 import { courseServices } from "@/features/course/services/courseServices";
+import { kelasServices } from "@/features/kelas/services/kelasServices";
+import { schoolServices } from "@/features/school/services/schoolServices";
 import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import type { Course } from "@/features/course/types/courseTypes";
+import type { Kelas } from "@/features/kelas/types/kelasTypes";
+import type { School } from "@/features/school/types/schoolTypes";
 import { resolveBadgeImage } from "@/lib/imageUrl";
 import { useLeaderboard } from "../hooks/useLeaderboard";
 import type { LeaderboardEntry } from "../types/leaderboardTypes";
@@ -57,27 +72,43 @@ function RankBadge({ rank }: { rank: number }) {
 export default function LeaderboardManager() {
   const { user } = useAuthUser();
   const [courses, setCourses] = useState<Course[]>([]);
+  const [classes, setClasses] = useState<Kelas[]>([]);
+  const [schools, setSchools] = useState<School[]>([]);
   const [coursesLoading, setCoursesLoading] = useState(true);
   const [coursesError, setCoursesError] = useState<string | null>(null);
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
   const [selectedBadge, setSelectedBadge] = useState<string | null>(null);
+  const [rankingType, setRankingType] = useState<"global" | "class">("global");
+  const [schoolId, setSchoolId] = useState<number | null>(null);
+  const [classId, setClassId] = useState<number | null>(null);
 
   useEffect(() => {
+    if (!user) return;
     let active = true;
 
     void (async () => {
       setCoursesLoading(true);
       setCoursesError(null);
       try {
-        const res = await courseServices.getCourses();
+        const [courseRes, classRes, schoolRes] = await Promise.all([
+          courseServices.getCourses(),
+          kelasServices.getClasses(
+            user.role === "teacher" ? { teacher_id: user.id } : {},
+          ),
+          schoolServices.getSchools(),
+        ]);
         if (!active) return;
-        const items = (res.data ?? []).filter((c) => c.isactive !== false);
+        const items = (courseRes.data ?? []).filter(
+          (course) => course.isactive !== false,
+        );
         setCourses(items);
+        setClasses(classRes.data ?? []);
+        setSchools(schoolRes.data ?? []);
         setSelectedCourseId((current) => current ?? items[0]?.id ?? null);
       } catch (err) {
         if (!active) return;
         setCoursesError(
-          err instanceof Error ? err.message : "Gagal memuat daftar course",
+          err instanceof Error ? err.message : "Gagal memuat filter leaderboard",
         );
       } finally {
         if (active) setCoursesLoading(false);
@@ -87,9 +118,23 @@ export default function LeaderboardManager() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
-  const { data, loading, error, reload } = useLeaderboard(selectedCourseId);
+  const effectiveClassId = rankingType === "class" ? classId : null;
+  const effectiveCourseId =
+    rankingType === "class" && !classId ? null : selectedCourseId;
+  const { data, loading, error, reload } = useLeaderboard(
+    effectiveCourseId,
+    effectiveClassId,
+  );
+
+  const filteredClasses = useMemo(
+    () =>
+      schoolId
+        ? classes.filter((kelas) => kelas.school_id === schoolId)
+        : [],
+    [classes, schoolId],
+  );
 
   const badgeOptions = useMemo(() => {
     const names = new Set<string>();
@@ -217,6 +262,84 @@ export default function LeaderboardManager() {
     [user?.id],
   );
 
+  const exportExcel = () => {
+    if (filteredData.length === 0) {
+      return;
+    }
+
+    const escapeHtml = (value: string | number) =>
+      String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+
+    const rows = filteredData
+      .map(
+        (entry) => `
+          <tr>
+            <td>${entry.rank}</td>
+            <td>${escapeHtml(entry.name)}</td>
+            <td>${escapeHtml(entry.badge_name || "-")}</td>
+            <td>${entry.reading_score}</td>
+            <td>${entry.coding_score}</td>
+            <td>${entry.essay_score}</td>
+            <td>${entry.total_score}</td>
+          </tr>`,
+      )
+      .join("");
+
+    const table = `
+      <html>
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table border="1">
+            <thead>
+              <tr>
+                <th>Rank</th><th>Nama</th><th>Badge</th>
+                <th>Reading</th><th>Coding</th><th>Essay</th><th>Total</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </body>
+      </html>`;
+
+    const blob = new Blob([table], {
+      type: "application/vnd.ms-excel;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "leaderboard.xls";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportPdf = async () => {
+    if (filteredData.length === 0) {
+      return;
+    }
+    const { jsPDF } = await import("jspdf");
+    const autoTable = (await import("jspdf-autotable")).default;
+    const doc = new jsPDF();
+    doc.text("Leaderboard BAJAPRO", 14, 16);
+    autoTable(doc, {
+      startY: 22,
+      head: [["Rank", "Nama", "Badge", "Reading", "Coding", "Essay", "Total"]],
+      body: filteredData.map((entry) => [
+        entry.rank,
+        entry.name,
+        entry.badge_name || "-",
+        entry.reading_score,
+        entry.coding_score,
+        entry.essay_score,
+        entry.total_score,
+      ]),
+    });
+    doc.save("leaderboard.pdf");
+  };
+
   const renderBody = () => {
     if (coursesLoading || (selectedCourseId !== null && loading)) {
       return (
@@ -259,7 +382,15 @@ export default function LeaderboardManager() {
         dataSource={filteredData}
         locale={{
           emptyText: (
-            <Empty description="Belum ada peserta di course ini" />
+            <Empty
+              description={
+                rankingType === "class" && !schoolId
+                  ? "Pilih sekolah terlebih dahulu"
+                  : rankingType === "class" && !classId
+                    ? "Pilih kelas terlebih dahulu"
+                    : "Belum ada peserta di course ini"
+              }
+            />
           ),
         }}
         pagination={{ pageSize: 10, showSizeChanger: false }}
@@ -328,6 +459,72 @@ export default function LeaderboardManager() {
               />
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <Text style={{ fontWeight: 600, color: "#374151" }}>Ranking</Text>
+              <Radio.Group
+                value={rankingType}
+                optionType="button"
+                onChange={(event) => {
+                  const next = event.target.value as "global" | "class";
+                  setRankingType(next);
+                  setSelectedBadge(null);
+                  if (next === "global") {
+                    setSchoolId(null);
+                    setClassId(null);
+                  }
+                }}
+              >
+                <Radio.Button value="global">Global</Radio.Button>
+                <Radio.Button value="class">Kelas</Radio.Button>
+              </Radio.Group>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <Text style={{ fontWeight: 600, color: "#374151" }}>Sekolah</Text>
+              <Select
+                value={schoolId ?? undefined}
+                onChange={(value) => {
+                  setSchoolId(value);
+                  setClassId(null);
+                  setSelectedBadge(null);
+                }}
+                disabled={rankingType !== "class"}
+                placeholder="Pilih sekolah"
+                showSearch
+                optionFilterProp="label"
+                style={{ minWidth: 220 }}
+                options={schools
+                  .filter((school) =>
+                    classes.some((kelas) => kelas.school_id === school.id),
+                  )
+                  .map((school) => ({
+                    label: school.school_name,
+                    value: school.id,
+                  }))}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <Text style={{ fontWeight: 600, color: "#374151" }}>Kelas</Text>
+              <Select
+                value={classId ?? undefined}
+                onChange={(value) => {
+                  setClassId(value);
+                  setSelectedBadge(null);
+                }}
+                disabled={rankingType !== "class" || !schoolId}
+                placeholder={
+                  rankingType === "class" && !schoolId
+                    ? "Pilih sekolah dahulu"
+                    : "Pilih kelas"
+                }
+                showSearch
+                optionFilterProp="label"
+                style={{ minWidth: 200 }}
+                options={filteredClasses.map((kelas) => ({
+                  label: kelas.class_name,
+                  value: kelas.id,
+                }))}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <Text style={{ fontWeight: 600, color: "#374151" }}>Badge</Text>
               <Select
                 value={selectedBadge ?? undefined}
@@ -339,13 +536,29 @@ export default function LeaderboardManager() {
               />
             </div>
           </div>
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => void reload()}
-            disabled={selectedCourseId === null || loading}
-          >
-            Muat ulang
-          </Button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => void reload()}
+              disabled={effectiveCourseId === null || loading}
+            >
+              Muat ulang
+            </Button>
+            <Button
+              icon={<FileExcelOutlined />}
+              onClick={exportExcel}
+              disabled={filteredData.length === 0}
+            >
+              Excel
+            </Button>
+            <Button
+              icon={<FilePdfOutlined />}
+              onClick={() => void exportPdf()}
+              disabled={filteredData.length === 0}
+            >
+              PDF
+            </Button>
+          </div>
         </div>
 
         {renderBody()}

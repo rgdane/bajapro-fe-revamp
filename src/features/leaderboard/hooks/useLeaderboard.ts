@@ -8,7 +8,10 @@ function toErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
-export function useLeaderboard(courseId: number | null) {
+export function useLeaderboard(
+  courseId: number | null,
+  classId?: number | null,
+) {
   const [data, setData] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +29,7 @@ export function useLeaderboard(courseId: number | null) {
     setLoading(true);
     setError(null);
     try {
-      const res = await leaderboardServices.getLeaderboard(courseId);
+      const res = await leaderboardServices.getLeaderboard(courseId, classId);
       if (requestId !== requestIdRef.current) return;
       setData(res.data ?? []);
     } catch (err) {
@@ -36,7 +39,7 @@ export function useLeaderboard(courseId: number | null) {
     } finally {
       if (requestId === requestIdRef.current) setLoading(false);
     }
-  }, [courseId]);
+  }, [courseId, classId]);
 
   useEffect(() => {
     void (async () => {
