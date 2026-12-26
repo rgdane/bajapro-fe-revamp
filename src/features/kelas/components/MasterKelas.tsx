@@ -3,12 +3,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { App, Form, Popconfirm, Space, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import {
+  BookOutlined,
+  DeleteOutlined,
+  EditOutlined,
+} from "@ant-design/icons";
 import { MasterTemplate } from "@/components/templates/MasterTemplate";
 import { MasterFormModal } from "@/components/fragments/MasterFormModal";
 import { Button } from "@/components/ui/Button";
 import { useAuthUser } from "@/features/auth/hooks/useAuthUser";
 import { useKelas } from "../hooks/useKelas";
+import { ClassCourseModal } from "./ClassCourseModal";
 import { KelasFormFields } from "./KelasFormFields";
 import type {
   CreateKelasDTO,
@@ -26,7 +31,8 @@ interface KelasFormValues {
 
 export default function MasterKelas() {
   const { message } = App.useApp();
-  const { user, isTeacher } = useAuthUser();
+  const { user, isTeacher, isAdmin } = useAuthUser();
+  const canManageCourses = isAdmin || isTeacher;
   const lockedSchoolId = isTeacher ? user?.school_id ?? undefined : undefined;
   const { classes, loading, error, createClass, updateClass, deleteClass } =
     useKelas();
@@ -37,6 +43,7 @@ export default function MasterKelas() {
   const [modalMode, setModalMode] = useState<"create" | "edit">("create");
   const [editing, setEditing] = useState<Kelas | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [courseClassId, setCourseClassId] = useState<number | null>(null);
 
   useEffect(() => {
     if (error) message.error(error);
@@ -53,6 +60,10 @@ export default function MasterKelas() {
     setModalMode("edit");
     setEditing(record);
     setModalOpen(true);
+  }, []);
+
+  const openCourses = useCallback((record: Kelas) => {
+    setCourseClassId(record.id);
   }, []);
 
   const closeModal = useCallback(() => {
@@ -111,9 +122,18 @@ export default function MasterKelas() {
       {
         title: "Aksi",
         key: "action",
-        width: 180,
+        width: 240,
         render: (_, record) => (
           <Space size={0}>
+            {canManageCourses && (
+              <Button
+                type="link"
+                icon={<BookOutlined />}
+                onClick={() => openCourses(record)}
+              >
+                Atur Course
+              </Button>
+            )}
             <Button
               type="link"
               icon={<EditOutlined />}
@@ -136,7 +156,7 @@ export default function MasterKelas() {
         ),
       },
     ],
-    [handleDelete, openEdit],
+    [canManageCourses, handleDelete, openCourses, openEdit],
   );
 
   const editInitialValues = useMemo(
@@ -198,6 +218,13 @@ export default function MasterKelas() {
         onSubmit={handleSubmit}
         submitLoading={submitting}
         fields={<KelasFormFields lockedSchoolId={lockedSchoolId} />}
+      />
+
+      <ClassCourseModal
+        classId={courseClassId ?? 0}
+        open={courseClassId !== null}
+        onClose={() => setCourseClassId(null)}
+        onSaved={() => {}}
       />
     </>
   );
