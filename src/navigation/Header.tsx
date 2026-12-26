@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   App,
-  Button,
   Layout,
   Breadcrumb,
   Space,
@@ -15,7 +14,6 @@ import {
 } from "antd";
 import {
   DownOutlined,
-  HomeOutlined,
   UserOutlined,
   LogoutOutlined,
 } from "@ant-design/icons";
@@ -87,14 +85,6 @@ export const Header: React.FC = () => {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <Button
-          type="text"
-          icon={<HomeOutlined />}
-          onClick={() => router.push("/dashboard")}
-          style={{ color: "#531DAB", fontWeight: 600 }}
-        >
-          Home
-        </Button>
         <Breadcrumb
           style={{ fontSize: "15px" }}
           items={[
