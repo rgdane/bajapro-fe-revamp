@@ -27,9 +27,11 @@ export function ClassCourseModal({
 
   const options = useMemo(
     () =>
-      courses
-        .filter((course) => course.isactive !== false)
-        .map((course) => ({ label: course.course_name, value: course.id })),
+      courses.map((course) => ({
+        label: course.course_name,
+        value: course.id,
+        disabled: course.isactive === false,
+      })),
     [courses],
   );
 
@@ -64,6 +66,7 @@ export function ClassCourseModal({
         value={selectedIds}
         onChange={setSelectedIds}
         loading={loading}
+        disabled={loading}
         showSearch
         optionFilterProp="label"
         allowClear

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { courseServices } from "@/features/course/services/courseServices";
 import type { Course } from "@/features/course/types/courseTypes";
 import { classCourseServices } from "../services/classCourseServices";
@@ -15,9 +15,13 @@ export function useClassCourses(classId: number | null, open: boolean) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Token untuk menolak respons basi saat classId/open berubah cepat.
+  const requestSeq = useRef(0);
 
   const reload = useCallback(async () => {
     if (!classId) return;
+    const seq = ++requestSeq.current;
+    setSelectedIds([]);
     setLoading(true);
     setError(null);
     try {
@@ -25,20 +29,29 @@ export function useClassCourses(classId: number | null, open: boolean) {
         courseServices.getCourses(),
         classCourseServices.getByClass(classId),
       ]);
+      if (seq !== requestSeq.current) return;
       setCourses(allCourses.data ?? []);
       setSelectedIds(mappedIds);
     } catch (err) {
+      if (seq !== requestSeq.current) return;
+      setSelectedIds([]);
       setError(toErrorMessage(err, "Gagal memuat course kelas"));
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   }, [classId]);
 
   useEffect(() => {
-    if (!open || !classId) return;
+    if (!open || !classId) {
+      requestSeq.current += 1;
+      return;
+    }
     void (async () => {
       await reload();
     })();
+    return () => {
+      requestSeq.current += 1;
+    };
   }, [open, classId, reload]);
 
   const save = useCallback(
