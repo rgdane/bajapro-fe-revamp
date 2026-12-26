@@ -1,4 +1,3 @@
-import React from "react";
 import StudentMaterialManager from "@/features/student-course/components/StudentMaterialManager";
 
 export default async function Page({

@@ -1,4 +1,3 @@
-import React from "react";
 import TeacherLevelList from "@/features/teacher-course/components/TeacherLevelList";
 
 export default async function Page({
