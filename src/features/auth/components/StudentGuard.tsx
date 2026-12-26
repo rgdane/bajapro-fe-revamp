@@ -12,7 +12,7 @@ export function StudentGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loading || allowed) return;
-    if (user?.role === "teacher") router.replace("/manage-material/course");
+    if (user?.role === "teacher") router.replace("/dashboard");
     else router.replace("/manage-user/user");
   }, [allowed, loading, router, user?.role]);
 

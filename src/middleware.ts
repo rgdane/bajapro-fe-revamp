@@ -9,7 +9,7 @@ function isPublicPath(pathname: string): boolean {
 type Role = "admin" | "teacher" | "student";
 
 function roleHomePath(role: Role | null): string {
-  if (role === "teacher") return "/manage-material/course";
+  if (role === "teacher") return "/dashboard";
   if (role === "student") return "/student/course";
   return "/manage-user/user";
 }
