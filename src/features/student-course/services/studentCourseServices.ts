@@ -85,11 +85,6 @@ export const studentCourseServices = {
     apiRequest<CourseProgress | null>("/student/course-progress", {
       query: { courseId },
     }),
-
-  enroll: (courseId: number) =>
-    apiRequest<StudentCourse>(`/student/${courseId}/enroll`, {
-      method: "POST",
-    }),
 };
 
 export default studentCourseServices;

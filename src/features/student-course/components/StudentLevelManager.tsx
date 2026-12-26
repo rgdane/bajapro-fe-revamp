@@ -83,7 +83,7 @@ function statusConfig(status: LevelStatus) {
 export default function StudentLevelManager({ courseId }: { courseId: number }) {
   const router = useRouter();
   const { message } = App.useApp();
-  const { course, isEnrolled, progressVal, loading, enrolling, error, enroll } =
+  const { course, isEnrolled, progressVal, loading, error } =
     useStudentLevel(courseId);
 
   useEffect(() => {
@@ -97,17 +97,7 @@ export default function StudentLevelManager({ courseId }: { courseId: number }) 
       );
       return;
     }
-    if (!isEnrolled) {
-      try {
-        await enroll();
-        message.success("Berhasil mendaftar course!");
-        router.push(`/student/material/${courseId}/${levelId}`);
-      } catch (err) {
-        message.error(err instanceof Error ? err.message : "Gagal mendaftar");
-      }
-    } else {
-      router.push(`/student/material/${courseId}/${levelId}`);
-    }
+    router.push(`/student/material/${courseId}/${levelId}`);
   };
 
   if (loading) {
@@ -321,7 +311,6 @@ export default function StudentLevelManager({ courseId }: { courseId: number }) 
                   <Button
                     type="primary"
                     block
-                    loading={enrolling}
                     onClick={() => void handleStartLesson(level.id, status)}
                     style={{
                       background:

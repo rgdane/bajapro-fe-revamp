@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   App,
@@ -18,7 +18,6 @@ import {
   PieChartOutlined,
   PlayCircleOutlined,
 } from "@ant-design/icons";
-import type { Course } from "@/features/course/types/courseTypes";
 import { useStudentCourses } from "../hooks/useStudentCourses";
 import { resolveImageUrl } from "@/lib/imageUrl";
 
@@ -27,25 +26,11 @@ const { Title, Text, Paragraph } = Typography;
 export default function StudentCourseManager() {
   const router = useRouter();
   const { message } = App.useApp();
-  const { courses, enrolled, progressMap, loading, error, enrollingId, enroll } =
-    useStudentCourses();
+  const { courses, progressMap, loading, error } = useStudentCourses();
 
   useEffect(() => {
     if (error) message.error(error);
   }, [error, message]);
-
-  const handleEnroll = useCallback(
-    async (course: Course) => {
-      try {
-        await enroll(course.id);
-        message.success(`Berhasil mendaftar ${course.course_name}`);
-        router.push(`/student/level/${course.id}`);
-      } catch (err) {
-        message.error(err instanceof Error ? err.message : "Gagal mendaftar");
-      }
-    },
-    [enroll, message, router],
-  );
 
   const renderContent = () => {
     if (loading) {
@@ -70,7 +55,6 @@ export default function StudentCourseManager() {
     return (
       <Row gutter={[24, 24]}>
         {courses.map((course, index) => {
-          const isEnrolled = !!enrolled[course.id];
           const progressVal = progressMap[course.id] ?? 0;
 
           return (
@@ -168,9 +152,7 @@ export default function StudentCourseManager() {
                 </div>
 
                 <div style={{ marginTop: "auto" }}>
-                  {isEnrolled ? (
-                    <>
-                      <div style={{ marginBottom: 16 }}>
+                  <div style={{ marginBottom: 16 }}>
                         <div
                           style={{
                             display: "flex",
@@ -244,25 +226,6 @@ export default function StudentCourseManager() {
                           Lihat Laporan
                         </Button>
                       </div>
-                    </>
-                  ) : (
-                    <Button
-                      type="primary"
-                      block
-                      loading={enrollingId === course.id}
-                      style={{
-                        backgroundColor: "#531DAB",
-                        borderRadius: 8,
-                        fontWeight: 700,
-                        color: "#fff",
-                        border: "none",
-                        height: 40,
-                      }}
-                      onClick={() => void handleEnroll(course)}
-                    >
-                      Daftar Course
-                    </Button>
-                  )}
                 </div>
                 </Card>
               </div>

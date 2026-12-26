@@ -13,7 +13,6 @@ export function useStudentLevel(courseId: number) {
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [progressVal, setProgressVal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [enrolling, setEnrolling] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -48,17 +47,7 @@ export function useStudentLevel(courseId: number) {
     })();
   }, [load]);
 
-  const enroll = useCallback(async () => {
-    setEnrolling(true);
-    try {
-      await studentCourseServices.enroll(courseId);
-      setIsEnrolled(true);
-    } finally {
-      setEnrolling(false);
-    }
-  }, [courseId]);
-
-  return { course, isEnrolled, progressVal, loading, enrolling, error, enroll };
+  return { course, isEnrolled, progressVal, loading, error };
 }
 
 export default useStudentLevel;
