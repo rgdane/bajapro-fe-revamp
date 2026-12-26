@@ -76,6 +76,12 @@ export const allMenuItems: MenuItem[] = [
     path: "/dashboard",
   },
   {
+    key: "teacher-materi",
+    icon: <BookOutlined />,
+    label: "Materi",
+    path: "/teacher/materi",
+  },
+  {
     key: "manage-course",
     icon: <BookOutlined />,
     label: "Kelola Materi",
@@ -119,7 +125,7 @@ export const allMenuItems: MenuItem[] = [
 
 const TEACHER_MENU: Record<string, Set<string>> = {
   dashboard: new Set(),
-  "manage-course": new Set(["course", "question"]),
+  "teacher-materi": new Set(),
   "manage-user": new Set(["kelas", "user"]),
   "g-report": new Set(["hasil-belajar", "leaderboard"]),
 };
