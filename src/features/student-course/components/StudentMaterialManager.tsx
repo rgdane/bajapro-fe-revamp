@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { java } from "@codemirror/lang-java";
 import { oneDark } from "@codemirror/theme-one-dark";
 import {
+  Alert,
   App,
   Button,
   Card,
@@ -72,17 +73,20 @@ function getYouTubeEmbedUrl(url: string) {
 export interface StudentMaterialManagerProps {
   courseId: number;
   levelId: number;
+  mode?: "student" | "teacher";
 }
 
 export default function StudentMaterialManager({
   courseId,
   levelId,
+  mode = "student",
 }: StudentMaterialManagerProps) {
+  const isTeacherMode = mode === "teacher";
   const router = useRouter();
   const { message } = App.useApp();
   const { user } = useAuthUser();
   const { tree, progress, courseProgress, loading, error, reload } =
-    useStudentMaterial(courseId, levelId);
+    useStudentMaterial(courseId, levelId, mode);
 
   const [activeSubLessonId, setActiveSubLessonId] = useState<number | null>(
     null,
@@ -184,6 +188,7 @@ export default function StudentMaterialManager({
 
   const isSubLessonLocked = useCallback(
     (subLessonId: number) => {
+      if (isTeacherMode) return false;
       const idx = subLessonsSequence.findIndex(
         (sub) => Number(sub.id) === Number(subLessonId),
       );
@@ -194,7 +199,7 @@ export default function StudentMaterialManager({
       );
       return !prevProgress || prevProgress.status !== "completed";
     },
-    [progress, subLessonsSequence],
+    [isTeacherMode, progress, subLessonsSequence],
   );
 
   const completedCount = useMemo(() => {
@@ -540,77 +545,91 @@ export default function StudentMaterialManager({
               minHeight: 0,
             }}
           >
-            <Card
-              variant="borderless"
-              style={{
-                borderRadius: 20,
-                background: "linear-gradient(135deg, #FA8B7C 0%, #FF6B8B 100%)",
-              }}
-              styles={{ body: { padding: 20 } }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  marginBottom: 12,
-                }}
-              >
-                <ThunderboltOutlined style={{ color: "#fff" }} />
-                <Text style={{ fontWeight: 800, color: "#fff", fontSize: 14 }}>
-                  Progress Kamu
-                </Text>
-              </div>
-              <Progress
-                percent={progressPercent}
-                strokeColor="#ffffff"
-                trailColor="rgba(255,255,255,0.3)"
-                format={(p) => (
-                  <span style={{ color: "#fff", fontWeight: 800 }}>{p}%</span>
-                )}
+            {isTeacherMode ? (
+              <Alert
+                type="info"
+                showIcon
+                message="Mode Guru — kunci jawaban ditampilkan"
+                style={{ borderRadius: 12 }}
               />
-              <div style={{ display: "flex", gap: 8 }}>
+            ) : (
+              <Card
+                variant="borderless"
+                style={{
+                  borderRadius: 20,
+                  background:
+                    "linear-gradient(135deg, #FA8B7C 0%, #FF6B8B 100%)",
+                }}
+                styles={{ body: { padding: 20 } }}
+              >
                 <div
                   style={{
-                    flex: 1,
-                    background: "rgba(255,255,255,0.2)",
-                    borderRadius: 12,
-                    padding: 8,
-                    textAlign: "center",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginBottom: 12,
                   }}
                 >
-                  <Text
-                    style={{ fontSize: 9, color: "#fff", display: "block" }}
-                  >
-                    BADGE
+                  <ThunderboltOutlined style={{ color: "#fff" }} />
+                  <Text style={{ fontWeight: 800, color: "#fff", fontSize: 14 }}>
+                    Progress Kamu
                   </Text>
-                  <Space size={4} style={{ color: "#fff" }}>
-                    <TrophyOutlined style={{ color: "#FFE58F" }} />
-                    <Text style={{ fontWeight: 800, color: "#fff", fontSize: 12 }}>
-                      {courseProgress?.badge?.name || "Pemula"}
+                </div>
+                <Progress
+                  percent={progressPercent}
+                  strokeColor="#ffffff"
+                  trailColor="rgba(255,255,255,0.3)"
+                  format={(p) => (
+                    <span style={{ color: "#fff", fontWeight: 800 }}>{p}%</span>
+                  )}
+                />
+                <div style={{ display: "flex", gap: 8 }}>
+                  <div
+                    style={{
+                      flex: 1,
+                      background: "rgba(255,255,255,0.2)",
+                      borderRadius: 12,
+                      padding: 8,
+                      textAlign: "center",
+                    }}
+                  >
+                    <Text
+                      style={{ fontSize: 9, color: "#fff", display: "block" }}
+                    >
+                      BADGE
                     </Text>
-                  </Space>
-                </div>
-                <div
-                  style={{
-                    flex: 1,
-                    background: "rgba(255,255,255,0.2)",
-                    borderRadius: 12,
-                    padding: 8,
-                    textAlign: "center",
-                  }}
-                >
-                  <Text
-                    style={{ fontSize: 9, color: "#fff", display: "block" }}
+                    <Space size={4} style={{ color: "#fff" }}>
+                      <TrophyOutlined style={{ color: "#FFE58F" }} />
+                      <Text
+                        style={{ fontWeight: 800, color: "#fff", fontSize: 12 }}
+                      >
+                        {courseProgress?.badge?.name || "Pemula"}
+                      </Text>
+                    </Space>
+                  </div>
+                  <div
+                    style={{
+                      flex: 1,
+                      background: "rgba(255,255,255,0.2)",
+                      borderRadius: 12,
+                      padding: 8,
+                      textAlign: "center",
+                    }}
                   >
-                    TOTAL SKOR
-                  </Text>
-                  <Text style={{ fontWeight: 800, color: "#fff", fontSize: 12 }}>
-                    {courseProgress?.total_score ?? 0}
-                  </Text>
+                    <Text
+                      style={{ fontSize: 9, color: "#fff", display: "block" }}
+                    >
+                      TOTAL SKOR
+                    </Text>
+                    <Text
+                      style={{ fontWeight: 800, color: "#fff", fontSize: 12 }}
+                    >
+                      {courseProgress?.total_score ?? 0}
+                    </Text>
+                  </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            )}
 
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div
@@ -661,15 +680,16 @@ export default function StudentMaterialManager({
                         >
                           {lesson.title}
                         </Text>
-                        {done === subs.length ? (
-                          <CheckCircleFilled style={{ color: "#52c41a" }} />
-                        ) : (
-                          <Text
-                            style={{ color: "#94a3b8", fontSize: 10 }}
-                          >
-                            {done}/{subs.length}
-                          </Text>
-                        )}
+                        {!isTeacherMode &&
+                          (done === subs.length ? (
+                            <CheckCircleFilled style={{ color: "#52c41a" }} />
+                          ) : (
+                            <Text
+                              style={{ color: "#94a3b8", fontSize: 10 }}
+                            >
+                              {done}/{subs.length}
+                            </Text>
+                          ))}
                       </div>
                     ),
                     children: (
@@ -760,7 +780,13 @@ export default function StudentMaterialManager({
           >
             <Button
               icon={<ArrowLeftOutlined />}
-              onClick={() => router.push(`/student/level/${courseId}`)}
+              onClick={() =>
+                router.push(
+                  isTeacherMode
+                    ? `/teacher/materi/${courseId}`
+                    : `/student/level/${courseId}`,
+                )
+              }
               style={{ width: "100%", height: 42, borderRadius: 10 }}
             >
               Kembali ke Level
@@ -927,7 +953,13 @@ export default function StudentMaterialManager({
             <Row gutter={[24, 24]}>
               <Col
                 xs={24}
-                md={activeSubLesson.codeQuestion ? 11 : 16}
+                md={
+                  isTeacherMode
+                    ? 24
+                    : activeSubLesson.codeQuestion
+                      ? 11
+                      : 16
+                }
                 style={{ display: "flex", flexDirection: "column", gap: 20 }}
               >
                 {activeSubLesson.codeQuestion && (
@@ -965,69 +997,195 @@ export default function StudentMaterialManager({
                   </Card>
                 )}
 
-                <Card
-                  variant="borderless"
-                  style={{ borderRadius: 20, border: "1px solid #f1f5f9" }}
-                  styles={{ body: { padding: 24 } }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginBottom: 20,
-                      borderBottom: "1px solid #f1f5f9",
-                      paddingBottom: 12,
-                    }}
+                {isTeacherMode ? (
+                  <Card
+                    variant="borderless"
+                    style={{ borderRadius: 20, border: "1px solid #f1f5f9" }}
+                    styles={{ body: { padding: 24 } }}
                   >
-                    <BookOutlined style={{ color: "#059669" }} />
-                    <Title level={4} style={{ margin: 0 }}>
-                      Explaining
-                    </Title>
-                  </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        marginBottom: 20,
+                        borderBottom: "1px solid #f1f5f9",
+                        paddingBottom: 12,
+                      }}
+                    >
+                      <BookOutlined style={{ color: "#059669" }} />
+                      <Title level={4} style={{ margin: 0 }}>
+                        Kunci Jawaban
+                      </Title>
+                    </div>
 
-                  {(activeSubLesson.essayQuestions?.length ?? 0) > 0 ? (
-                    activeSubLesson.essayQuestions.map((eq, index) => (
-                      <div key={eq.id} style={{ marginBottom: 20 }}>
-                        <Text
-                          style={{
-                            display: "block",
-                            fontSize: 13,
-                            color: "#334155",
-                            fontWeight: 700,
-                            marginBottom: 8,
-                          }}
-                        >
-                          {index + 1}.{" "}
-                          <span
-                            dangerouslySetInnerHTML={{
-                              __html: eq.essay_question,
+                    <Collapse
+                      defaultActiveKey={["coding", "essay"]}
+                      items={[
+                        ...(activeSubLesson.codeQuestion
+                          ? [
+                              {
+                                key: "coding",
+                                label: "Kunci Jawaban Coding",
+                                children: activeSubLesson.codeQuestion.solution_code?.trim() ? (
+                                  <pre
+                                    style={{
+                                      margin: 0,
+                                      padding: 16,
+                                      borderRadius: 12,
+                                      backgroundColor: "#0f172a",
+                                      color: "#e2e8f0",
+                                      fontFamily: "Consolas, monospace",
+                                      fontSize: 13,
+                                      whiteSpace: "pre-wrap",
+                                      overflowX: "auto",
+                                    }}
+                                  >
+                                    {activeSubLesson.codeQuestion.solution_code}
+                                  </pre>
+                                ) : (
+                                  <Paragraph
+                                    type="secondary"
+                                    style={{ margin: 0, fontSize: 13 }}
+                                  >
+                                    Belum ada solusi referensi.
+                                  </Paragraph>
+                                ),
+                              },
+                            ]
+                          : []),
+                        {
+                          key: "essay",
+                          label: "Kunci Jawaban Essay",
+                          children:
+                            (activeSubLesson.essayQuestions?.length ?? 0) > 0 ? (
+                              activeSubLesson.essayQuestions.map((eq, index) => {
+                                const answers = [
+                                  eq.answer,
+                                  eq.answer_2,
+                                  eq.answer_3,
+                                  eq.answer_4,
+                                ].filter((answer) => answer && answer.trim());
+                                return (
+                                  <div key={eq.id} style={{ marginBottom: 20 }}>
+                                    <Text
+                                      style={{
+                                        display: "block",
+                                        fontSize: 13,
+                                        color: "#334155",
+                                        fontWeight: 700,
+                                        marginBottom: 8,
+                                      }}
+                                    >
+                                      {index + 1}.{" "}
+                                      <span
+                                        dangerouslySetInnerHTML={{
+                                          __html: eq.essay_question,
+                                        }}
+                                      />
+                                    </Text>
+                                    {answers.length > 0 ? (
+                                      <ul
+                                        style={{
+                                          margin: 0,
+                                          paddingLeft: 20,
+                                          color: "#475569",
+                                          fontSize: 13,
+                                          lineHeight: 1.7,
+                                        }}
+                                      >
+                                        {answers.map((answer, answerIndex) => (
+                                          <li key={answerIndex}>{answer}</li>
+                                        ))}
+                                      </ul>
+                                    ) : (
+                                      <Paragraph
+                                        type="secondary"
+                                        style={{ margin: 0, fontSize: 13 }}
+                                      >
+                                        Belum ada kunci jawaban.
+                                      </Paragraph>
+                                    )}
+                                  </div>
+                                );
+                              })
+                            ) : (
+                              <Paragraph
+                                type="secondary"
+                                style={{ margin: 0, fontSize: 13 }}
+                              >
+                                Tidak ada pertanyaan essay untuk materi ini.
+                              </Paragraph>
+                            ),
+                        },
+                      ]}
+                    />
+                  </Card>
+                ) : (
+                  <Card
+                    variant="borderless"
+                    style={{ borderRadius: 20, border: "1px solid #f1f5f9" }}
+                    styles={{ body: { padding: 24 } }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        marginBottom: 20,
+                        borderBottom: "1px solid #f1f5f9",
+                        paddingBottom: 12,
+                      }}
+                    >
+                      <BookOutlined style={{ color: "#059669" }} />
+                      <Title level={4} style={{ margin: 0 }}>
+                        Explaining
+                      </Title>
+                    </div>
+
+                    {(activeSubLesson.essayQuestions?.length ?? 0) > 0 ? (
+                      activeSubLesson.essayQuestions.map((eq, index) => (
+                        <div key={eq.id} style={{ marginBottom: 20 }}>
+                          <Text
+                            style={{
+                              display: "block",
+                              fontSize: 13,
+                              color: "#334155",
+                              fontWeight: 700,
+                              marginBottom: 8,
                             }}
+                          >
+                            {index + 1}.{" "}
+                            <span
+                              dangerouslySetInnerHTML={{
+                                __html: eq.essay_question,
+                              }}
+                            />
+                          </Text>
+                          <TextArea
+                            rows={3}
+                            placeholder="Tulis jawabanmu di sini"
+                            value={essayAnswers[eq.id] ?? ""}
+                            onChange={(e) =>
+                              setEssayAnswers((prev) => ({
+                                ...prev,
+                                [eq.id]: e.target.value,
+                              }))
+                            }
+                            style={{ borderRadius: 10, fontSize: 13 }}
                           />
-                        </Text>
-                        <TextArea
-                          rows={3}
-                          placeholder="Tulis jawabanmu di sini"
-                          value={essayAnswers[eq.id] ?? ""}
-                          onChange={(e) =>
-                            setEssayAnswers((prev) => ({
-                              ...prev,
-                              [eq.id]: e.target.value,
-                            }))
-                          }
-                          style={{ borderRadius: 10, fontSize: 13 }}
-                        />
-                      </div>
-                    ))
-                  ) : (
-                    <Paragraph type="secondary" style={{ fontSize: 13 }}>
-                      Tidak ada pertanyaan essay untuk materi ini.
-                    </Paragraph>
-                  )}
-                </Card>
+                        </div>
+                      ))
+                    ) : (
+                      <Paragraph type="secondary" style={{ fontSize: 13 }}>
+                        Tidak ada pertanyaan essay untuk materi ini.
+                      </Paragraph>
+                    )}
+                  </Card>
+                )}
               </Col>
 
-              {activeSubLesson.codeQuestion && (
+              {!isTeacherMode && activeSubLesson.codeQuestion && (
                 <Col
                   xs={24}
                   md={13}
@@ -1126,33 +1284,35 @@ export default function StudentMaterialManager({
               )}
             </Row>
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                marginTop: 32,
-                width: "100%",
-              }}
-            >
-              <Button
-                type="primary"
-                loading={isSubmitting}
-                onClick={() => void handleSubmitTest()}
-                icon={<SendOutlined />}
-                size="large"
+            {!isTeacherMode && (
+              <div
                 style={{
-                  background: "#0F766E",
-                  border: "none",
-                  borderRadius: 9999,
-                  fontWeight: 800,
-                  fontSize: 16,
-                  height: 56,
-                  paddingInline: 48,
+                  display: "flex",
+                  justifyContent: "center",
+                  marginTop: 32,
+                  width: "100%",
                 }}
               >
-                SUBMIT TEST
-              </Button>
-            </div>
+                <Button
+                  type="primary"
+                  loading={isSubmitting}
+                  onClick={() => void handleSubmitTest()}
+                  icon={<SendOutlined />}
+                  size="large"
+                  style={{
+                    background: "#0F766E",
+                    border: "none",
+                    borderRadius: 9999,
+                    fontWeight: 800,
+                    fontSize: 16,
+                    height: 56,
+                    paddingInline: 48,
+                  }}
+                >
+                  SUBMIT TEST
+                </Button>
+              </div>
+            )}
           </>
         )}
 

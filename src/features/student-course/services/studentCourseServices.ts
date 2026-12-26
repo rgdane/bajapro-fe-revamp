@@ -24,6 +24,11 @@ export const studentCourseServices = {
       query: { courseId, levelId },
     }),
 
+  getTeacherMaterialTree: (courseId: number, levelId: number) =>
+    apiRequest<CourseLessonTree[]>("/teacher/material-tree", {
+      query: { courseId, levelId },
+    }),
+
   getProgress: (courseId: number) =>
     apiRequest<StudentProgressItem[]>("/progress", { query: { courseId } }),
 

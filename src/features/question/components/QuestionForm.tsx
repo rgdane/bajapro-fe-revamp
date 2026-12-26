@@ -114,6 +114,7 @@ export default function QuestionForm({
             image: detail.image,
             score: detail.score,
             hint: detail.hint,
+            solution_code: detail.solution_code ?? "",
             essays: (essaysRes.data ?? []).map((essay) => ({
               id: essay.id,
               essay_question: essay.essay_question,
@@ -356,6 +357,16 @@ export default function QuestionForm({
               name="image"
             >
               <Input placeholder="https://..." />
+            </Form.Item>
+
+            <Form.Item
+              label="Kunci Jawaban Coding (solusi referensi)"
+              name="solution_code"
+            >
+              <Input.TextArea
+                autoSize={{ minRows: 3, maxRows: 10 }}
+                placeholder="Tulis solusi referensi..."
+              />
             </Form.Item>
           </Card>
 

@@ -64,6 +64,7 @@ export interface CourseCodeQuestionContent {
   image: string;
   score: number;
   hint: string;
+  solution_code: string;
   isactive: boolean;
 }
 

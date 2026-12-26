@@ -19,6 +19,7 @@ export interface CodeQuestion {
   image: string;
   score: number;
   hint: string;
+  solution_code?: string;
   isactive: boolean;
   created_at?: string;
   updated_at?: string;
@@ -40,6 +41,7 @@ export interface QuestionFormValues {
   image?: string;
   score: number;
   hint?: string;
+  solution_code?: string;
   essays: EssayFormValue[];
 }
 
@@ -49,6 +51,7 @@ export interface CreateCodeQuestionDTO {
   image?: string;
   score: number;
   hint?: string;
+  solution_code?: string;
   isactive?: boolean;
 }
 
@@ -58,6 +61,7 @@ export interface UpdateCodeQuestionDTO {
   image?: string;
   score?: number;
   hint?: string;
+  solution_code?: string;
   isactive?: boolean;
 }
 

@@ -61,6 +61,7 @@ export function useQuestion() {
           image: values.image ?? "",
           score: values.score,
           hint: values.hint ?? "",
+          solution_code: values.solution_code ?? "",
         });
 
         return editId;
@@ -72,6 +73,7 @@ export function useQuestion() {
         image: values.image ?? "",
         score: values.score,
         hint: values.hint ?? "",
+        solution_code: values.solution_code ?? "",
         isactive: true,
       });
 

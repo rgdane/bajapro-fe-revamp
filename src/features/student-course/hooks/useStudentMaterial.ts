@@ -12,7 +12,11 @@ function toErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
-export function useStudentMaterial(courseId: number, levelId: number) {
+export function useStudentMaterial(
+  courseId: number,
+  levelId: number,
+  mode: "student" | "teacher" = "student",
+) {
   const [tree, setTree] = useState<CourseLessonTree[]>([]);
   const [progress, setProgress] = useState<StudentProgressItem[]>([]);
   const [courseProgress, setCourseProgress] = useState<CourseProgress | null>(
@@ -25,21 +29,29 @@ export function useStudentMaterial(courseId: number, levelId: number) {
     setLoading(true);
     setError(null);
     try {
-      const [treeRes, progressRes, courseProgressRes] = await Promise.all([
-        studentCourseServices.getMaterialTree(courseId, levelId),
-        studentCourseServices.getProgress(courseId),
-        studentCourseServices.getCourseProgress(courseId).catch(() => null),
-      ]);
+      if (mode === "teacher") {
+        const treeRes =
+          await studentCourseServices.getTeacherMaterialTree(courseId, levelId);
+        setTree(treeRes.data ?? []);
+        setProgress([]);
+        setCourseProgress(null);
+      } else {
+        const [treeRes, progressRes, courseProgressRes] = await Promise.all([
+          studentCourseServices.getMaterialTree(courseId, levelId),
+          studentCourseServices.getProgress(courseId),
+          studentCourseServices.getCourseProgress(courseId).catch(() => null),
+        ]);
 
-      setTree(treeRes.data ?? []);
-      setProgress(progressRes.data ?? []);
-      setCourseProgress(courseProgressRes?.data ?? null);
+        setTree(treeRes.data ?? []);
+        setProgress(progressRes.data ?? []);
+        setCourseProgress(courseProgressRes?.data ?? null);
+      }
     } catch (err) {
       setError(toErrorMessage(err, "Gagal memuat materi pembelajaran"));
     } finally {
       setLoading(false);
     }
-  }, [courseId, levelId]);
+  }, [courseId, levelId, mode]);
 
   useEffect(() => {
     void (async () => {
