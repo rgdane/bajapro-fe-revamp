@@ -14,6 +14,7 @@ export function useClassCourses(classId: number | null, open: boolean) {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Token untuk menolak respons basi saat classId/open berubah cepat.
   const requestSeq = useRef(0);
@@ -22,6 +23,7 @@ export function useClassCourses(classId: number | null, open: boolean) {
     if (!classId) return;
     const seq = ++requestSeq.current;
     setSelectedIds([]);
+    setLoaded(false);
     setLoading(true);
     setError(null);
     try {
@@ -32,6 +34,7 @@ export function useClassCourses(classId: number | null, open: boolean) {
       if (seq !== requestSeq.current) return;
       setCourses(allCourses.data ?? []);
       setSelectedIds(mappedIds);
+      setLoaded(true);
     } catch (err) {
       if (seq !== requestSeq.current) return;
       setSelectedIds([]);
@@ -56,7 +59,7 @@ export function useClassCourses(classId: number | null, open: boolean) {
 
   const save = useCallback(
     async (ids: number[]) => {
-      if (!classId) return;
+      if (!classId) throw new Error("Kelas tidak valid");
       setSaving(true);
       try {
         await classCourseServices.setForClass(classId, ids);
@@ -73,6 +76,7 @@ export function useClassCourses(classId: number | null, open: boolean) {
     setSelectedIds,
     loading,
     saving,
+    loaded,
     error,
     save,
     reload,

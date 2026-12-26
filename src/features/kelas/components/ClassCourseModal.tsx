@@ -18,7 +18,7 @@ export function ClassCourseModal({
   onSaved,
 }: ClassCourseModalProps) {
   const { message } = App.useApp();
-  const { courses, selectedIds, setSelectedIds, loading, saving, error, save } =
+  const { courses, selectedIds, setSelectedIds, loading, saving, loaded, error, save } =
     useClassCourses(open ? classId : null, open);
 
   useEffect(() => {
@@ -30,12 +30,13 @@ export function ClassCourseModal({
       courses.map((course) => ({
         label: course.course_name,
         value: course.id,
-        disabled: course.isactive === false,
+        disabled: course.isactive === false && !selectedIds.includes(course.id),
       })),
-    [courses],
+    [courses, selectedIds],
   );
 
   const handleOk = async () => {
+    if (loading || error || !loaded) return;
     try {
       await save(selectedIds);
       message.success("Course kelas disimpan");
@@ -57,6 +58,7 @@ export function ClassCourseModal({
       okText="Simpan"
       cancelText="Batal"
       confirmLoading={saving}
+      okButtonProps={{ disabled: loading || !!error || !loaded }}
     >
       <Select
         mode="multiple"
