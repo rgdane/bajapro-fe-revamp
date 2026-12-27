@@ -10,7 +10,6 @@ import {
   Progress,
   Row,
   Spin,
-  Table,
   Tag,
   Typography,
 } from "antd";
@@ -23,10 +22,11 @@ import {
   TrophyOutlined,
   WalletFilled,
 } from "@ant-design/icons";
+import { MasterTable } from "@/components/fragments/MasterTable";
 import { useStudentReport } from "../hooks/useStudentReport";
 import type { CourseReportItem } from "../types/studentCourseTypes";
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 export interface StudentReportManagerProps {
   courseId: number;
@@ -191,10 +191,10 @@ export default function StudentReportManager({
   const progressPercent = data.progressPercent ?? 0;
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+    <div>
       <div
         className="student-fade-up"
-        style={{ marginBottom: 28 }}
+        style={{ marginBottom: 24 }}
       >
         <Row
           justify="space-between"
@@ -203,35 +203,23 @@ export default function StudentReportManager({
         >
           <Col>
             <Title
-              level={2}
-              style={{
-                margin: 0,
-                fontWeight: 800,
-                fontSize: 28,
-                color: "#1F2937",
-              }}
+              level={3}
+              style={{ marginTop: 0, marginBottom: 4 }}
             >
               Report Course:{" "}
               <span style={{ color: "#531DAB" }}>
                 {data.course?.course_name || "Java"}
               </span>
             </Title>
-            <Text style={{ color: "#6B7280", fontSize: 14 }}>
+            <Paragraph style={{ color: "gray", marginTop: 0, marginBottom: 0 }}>
               {subtitle}
-            </Text>
+            </Paragraph>
           </Col>
           <Col>
             <Button
-              type="primary"
               icon={<ArrowLeftOutlined />}
               onClick={() => router.push(backHref ?? `/student/level/${courseId}`)}
-              style={{
-                backgroundColor: "#2563EB",
-                borderRadius: 8,
-                border: "none",
-                fontWeight: 600,
-                height: 38,
-              }}
+              style={{ borderRadius: 8 }}
             >
               Kembali
             </Button>
@@ -243,12 +231,10 @@ export default function StudentReportManager({
         <Row gutter={[24, 24]}>
           <Col xs={24} sm={12} lg={6}>
             <Card
-              variant="borderless"
               style={{
-                borderRadius: 16,
-                boxShadow: "0 4px 16px rgba(0,0,0,0.02)",
+                borderRadius: 12,
                 height: "100%",
-                border: "1px solid #E5E7EB",
+                border: "1px solid #f0f0f0",
               }}
               styles={{ body: { padding: 20 } }}
             >
@@ -288,12 +274,10 @@ export default function StudentReportManager({
 
           <Col xs={24} sm={12} lg={6}>
             <Card
-              variant="borderless"
               style={{
-                borderRadius: 16,
-                boxShadow: "0 4px 16px rgba(0,0,0,0.02)",
+                borderRadius: 12,
                 height: "100%",
-                border: "1px solid #E5E7EB",
+                border: "1px solid #f0f0f0",
               }}
               styles={{ body: { padding: 20 } }}
             >
@@ -330,12 +314,10 @@ export default function StudentReportManager({
 
           <Col xs={24} sm={12} lg={6}>
             <Card
-              variant="borderless"
               style={{
-                borderRadius: 16,
-                boxShadow: "0 4px 16px rgba(0,0,0,0.02)",
+                borderRadius: 12,
                 height: "100%",
-                border: "1px solid #E5E7EB",
+                border: "1px solid #f0f0f0",
               }}
               styles={{ body: { padding: 20 } }}
             >
@@ -377,12 +359,10 @@ export default function StudentReportManager({
 
           <Col xs={24} sm={12} lg={6}>
             <Card
-              variant="borderless"
               style={{
-                borderRadius: 16,
-                boxShadow: "0 4px 16px rgba(0,0,0,0.02)",
+                borderRadius: 12,
                 height: "100%",
-                border: "1px solid #E5E7EB",
+                border: "1px solid #f0f0f0",
               }}
               styles={{ body: { padding: 20 } }}
             >
@@ -423,41 +403,12 @@ export default function StudentReportManager({
       </div>
 
       <div className="student-fade-up">
-        <Card
-          variant="borderless"
-          style={{
-            borderRadius: 16,
-            boxShadow: "0 4px 16px rgba(0,0,0,0.02)",
-            border: "1px solid #E5E7EB",
-            overflow: "hidden",
-          }}
-          styles={{ body: { padding: 0 } }}
-        >
-          <style>{`
-            .student-report-table .ant-table-thead > tr > th {
-              background-color: #EDE9FE !important;
-              color: #1F2937 !important;
-              font-weight: 700 !important;
-              border-bottom: 2px solid #E5E7EB !important;
-            }
-            .student-report-table .ant-table-tbody > tr > td {
-              border-bottom: 1px solid #F3F4F6 !important;
-              padding: 16px !important;
-            }
-            .student-report-table .ant-table-row:hover > td {
-              background-color: #EDE9FE20 !important;
-            }
-          `}</style>
-          <Table<CourseReportItem>
-            className="student-report-table"
-            columns={columns}
-            dataSource={data.reportData ?? []}
-            rowKey={(record) => record.sublesson.id}
-            pagination={{ pageSize: 10 }}
-            scroll={{ x: 800 }}
-            style={{ width: "100%" }}
-          />
-        </Card>
+        <MasterTable<CourseReportItem>
+          columns={columns}
+          dataSource={data.reportData ?? []}
+          rowKey={(record) => record.sublesson.id}
+          scroll={{ x: 800 }}
+        />
       </div>
     </div>
   );

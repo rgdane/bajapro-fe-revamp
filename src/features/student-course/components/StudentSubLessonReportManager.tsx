@@ -133,70 +133,40 @@ export default function StudentSubLessonReportManager({
     data.codeAnswer?.answer || data.codeQuestion?.hint || "";
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-      <Card
-        variant="borderless"
-        style={{
-          borderRadius: 16,
-          background: "linear-gradient(135deg, #531DAB 0%, #391085 100%)",
-          color: "#FFFFFF",
-          marginBottom: 28,
-          boxShadow: "0 4px 20px rgba(83, 29, 171, 0.15)",
-        }}
-        styles={{ body: { padding: 24 } }}
-      >
+    <div>
+      <div style={{ marginBottom: 24 }}>
         <Row
           justify="space-between"
           align="middle"
           style={{ flexWrap: "wrap", gap: 16 }}
         >
           <Col>
-            <Text
-              style={{
-                fontSize: 12,
-                color: "rgba(255, 255, 255, 0.75)",
-                textTransform: "uppercase",
-                fontWeight: 700,
-                letterSpacing: 1,
-              }}
-            >
-              Course: {data.course?.course_name || "Java"}
-            </Text>
-            <Title
-              level={3}
-              style={{ margin: "4px 0 0 0", color: "#FFFFFF", fontWeight: 800 }}
-            >
+            <Title level={3} style={{ marginTop: 0, marginBottom: 4 }}>
               {data.sublesson?.title}
             </Title>
+            <Paragraph style={{ color: "gray", marginTop: 0, marginBottom: 0 }}>
+              Course: {data.course?.course_name || "Java"}
+            </Paragraph>
           </Col>
           <Col>
             <Button
-              type="text"
               icon={<ArrowLeftOutlined />}
               onClick={() => router.push(backHref ?? `/student/report/${courseId}`)}
-              style={{
-                color: "#FFFFFF",
-                fontWeight: 700,
-                display: "flex",
-                alignItems: "center",
-                gap: 4,
-              }}
+              style={{ borderRadius: 8 }}
             >
               Kembali
             </Button>
           </Col>
         </Row>
-      </Card>
+      </div>
 
-      <Row gutter={[20, 20]} style={{ marginBottom: 32 }}>
+      <Row gutter={[20, 20]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
           <Card
-            variant="borderless"
             style={{
-              borderRadius: 16,
-              backgroundColor: "#D1FAE5",
+              borderRadius: 12,
+              border: "1px solid #f0f0f0",
               height: "100%",
-              boxShadow: "0 4px 12px rgba(16, 185, 129, 0.05)",
             }}
             styles={{ body: { padding: 20, textAlign: "center" } }}
           >
@@ -204,7 +174,7 @@ export default function StudentSubLessonReportManager({
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#065F46",
+                color: "#6B7280",
                 display: "block",
                 marginBottom: 8,
                 textTransform: "uppercase",
@@ -220,12 +190,10 @@ export default function StudentSubLessonReportManager({
 
         <Col xs={24} sm={12} lg={6}>
           <Card
-            variant="borderless"
             style={{
-              borderRadius: 16,
-              backgroundColor: "#EDE9FE",
+              borderRadius: 12,
+              border: "1px solid #f0f0f0",
               height: "100%",
-              boxShadow: "0 4px 12px rgba(83, 29, 171, 0.05)",
             }}
             styles={{ body: { padding: 20, textAlign: "center" } }}
           >
@@ -233,7 +201,7 @@ export default function StudentSubLessonReportManager({
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#531DAB",
+                color: "#6B7280",
                 display: "block",
                 marginBottom: 8,
                 textTransform: "uppercase",
@@ -249,12 +217,10 @@ export default function StudentSubLessonReportManager({
 
         <Col xs={24} sm={12} lg={6}>
           <Card
-            variant="borderless"
             style={{
-              borderRadius: 16,
-              backgroundColor: "#FEF3C7",
+              borderRadius: 12,
+              border: "1px solid #f0f0f0",
               height: "100%",
-              boxShadow: "0 4px 12px rgba(245, 158, 11, 0.05)",
             }}
             styles={{ body: { padding: 20, textAlign: "center" } }}
           >
@@ -262,7 +228,7 @@ export default function StudentSubLessonReportManager({
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: "#92400E",
+                color: "#6B7280",
                 display: "block",
                 marginBottom: 8,
                 textTransform: "uppercase",
@@ -278,20 +244,18 @@ export default function StudentSubLessonReportManager({
 
         <Col xs={24} sm={12} lg={6}>
           <Card
-            variant="borderless"
             style={{
-              borderRadius: 16,
-              backgroundColor: "#F59E0B",
+              borderRadius: 12,
+              border: "1px solid #f0f0f0",
               height: "100%",
-              boxShadow: "0 8px 20px rgba(245, 158, 11, 0.2)",
             }}
             styles={{ body: { padding: 20, textAlign: "center" } }}
           >
             <Text
               style={{
                 fontSize: 12,
-                fontWeight: 800,
-                color: "#FFFFFF",
+                fontWeight: 700,
+                color: "#6B7280",
                 display: "block",
                 marginBottom: 8,
                 textTransform: "uppercase",
@@ -299,7 +263,7 @@ export default function StudentSubLessonReportManager({
             >
               Total Score
             </Text>
-            <Title level={2} style={{ margin: 0, fontWeight: 900, color: "#FFFFFF" }}>
+            <Title level={2} style={{ margin: 0, fontWeight: 900, color: "#531DAB" }}>
               {data.totalScore || 0}
             </Title>
           </Card>
@@ -307,15 +271,12 @@ export default function StudentSubLessonReportManager({
       </Row>
 
       <Card
-        variant="borderless"
         style={{
-          borderRadius: 16,
-          boxShadow: "0 4px 16px rgba(0,0,0,0.02)",
-          border: "1px solid #E5E7EB",
-          backgroundColor: "#FFFFFF",
-          marginBottom: 32,
+          borderRadius: 12,
+          border: "1px solid #f0f0f0",
+          marginBottom: 16,
         }}
-        styles={{ body: { padding: 32 } }}
+        styles={{ body: { padding: 24 } }}
       >
         {data.codeQuestion && (
           <div
@@ -598,13 +559,10 @@ export default function StudentSubLessonReportManager({
                       return (
                         <Card
                           key={record.question.id}
-                          variant="borderless"
                           style={{
-                            borderRadius: 12,
-                            border: "1px solid #E5E7EB",
+                            borderRadius: 8,
+                            border: "1px solid #f0f0f0",
                             marginBottom: 20,
-                            backgroundColor: "#FFFFFF",
-                            boxShadow: "0 2px 8px rgba(0,0,0,0.01)",
                           }}
                           styles={{ body: { padding: 20 } }}
                         >
@@ -665,7 +623,7 @@ export default function StudentSubLessonReportManager({
                                 style={{
                                   backgroundColor: "#F9FAFB",
                                   borderRadius: 8,
-                                  border: "1px solid #E5E7EB",
+                                  border: "1px solid #f0f0f0",
                                   height: "100%",
                                 }}
                                 styles={{ body: { padding: 16 } }}

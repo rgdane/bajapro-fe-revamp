@@ -14,7 +14,7 @@ import type { Course } from "@/features/course/types/courseTypes";
 import { studentCourseServices } from "../services/studentCourseServices";
 import StudentReportManager from "./StudentReportManager";
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 function parseId(value: string | null): number | undefined {
   const parsed = Number(value);
@@ -151,26 +151,22 @@ export default function TeacherReportManager() {
   }
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-      <div style={{ marginBottom: 24 }}>
-        <Title level={2} style={{ margin: 0, fontWeight: 800, color: "#1F2937" }}>
-          Hasil Belajar
-        </Title>
-        <Text style={{ color: "#6B7280", fontSize: 14 }}>
-          Pilih siswa dari kelas yang Anda ajar, lalu pilih course untuk melihat
-          hasil belajarnya.
-        </Text>
-      </div>
+    <div>
+      <Title level={3} style={{ marginBottom: 4, marginTop: 0 }}>
+        Hasil Belajar
+      </Title>
+      <Paragraph style={{ color: "gray", marginTop: 0, marginBottom: 24 }}>
+        Pilih siswa dari kelas yang Anda ajar, lalu pilih course untuk melihat
+        hasil belajarnya.
+      </Paragraph>
 
       <Card
-        variant="borderless"
         style={{
-          borderRadius: 16,
-          border: "1px solid #E5E7EB",
-          boxShadow: "0 4px 16px rgba(0,0,0,0.02)",
-          marginBottom: 24,
+          borderRadius: 12,
+          border: "1px solid #f0f0f0",
+          marginBottom: 16,
         }}
-        styles={{ body: { padding: 20 } }}
+        styles={{ body: { padding: 16 } }}
       >
         <Row gutter={[16, 16]}>
           <Col xs={24} md={8}>
@@ -249,8 +245,8 @@ export default function TeacherReportManager() {
         />
       ) : (
         <Card
-          variant="borderless"
-          style={{ borderRadius: 16, border: "1px solid #E5E7EB" }}
+          style={{ borderRadius: 12, border: "1px solid #f0f0f0" }}
+          styles={{ body: { padding: 24 } }}
         >
           <Empty description="Pilih sekolah, siswa, dan course untuk melihat hasil belajar" />
         </Card>
