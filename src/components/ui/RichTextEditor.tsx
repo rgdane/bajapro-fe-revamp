@@ -26,7 +26,7 @@ import {
   UnorderedListOutlined,
 } from "@ant-design/icons";
 import { App, Button, Space, Tooltip } from "antd";
-import { uploadService } from "@/features/course/services/uploadService";
+import { uploadService } from "@/lib/uploadService";
 
 const lowlight = createLowlight(common);
 lowlight.register("java", java);
