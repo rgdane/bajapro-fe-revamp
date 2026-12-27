@@ -113,6 +113,14 @@ body {
   margin: 1rem 0;
 }
 
+.material-content-body {
+  overflow-wrap: anywhere;
+}
+.material-content-body pre,
+.material-content-body table {
+  max-width: 100%;
+}
+
 /* Tables */
 .material-content-body table {
   border-collapse: collapse;

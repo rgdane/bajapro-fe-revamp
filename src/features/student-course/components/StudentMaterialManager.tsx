@@ -475,13 +475,26 @@ export default function StudentMaterialManager({
       }}
     >
       {!sidebarOpen && (
-        <div style={{ position: "fixed", left: 16, top: 92, zIndex: 1000 }}>
+        <div
+          style={{
+            position: "sticky",
+            top: 16,
+            alignSelf: "flex-start",
+            width: 0,
+            height: 0,
+            zIndex: 1000,
+          }}
+        >
           <Button
             type="primary"
             shape="circle"
             icon={<RightOutlined />}
             onClick={() => setSidebarOpen(true)}
-            style={{ backgroundColor: "#F59E0B", borderColor: "#F59E0B" }}
+            style={{
+              marginLeft: 16,
+              backgroundColor: "#F59E0B",
+              borderColor: "#F59E0B",
+            }}
           />
         </div>
       )}
@@ -494,7 +507,7 @@ export default function StudentMaterialManager({
             borderRight: "1px solid #e2e8f0",
             backgroundColor: "#ffffff",
             position: "sticky",
-            top: 72,
+            top: isTeacherMode ? 0 : 72,
             height: "calc(100vh - 72px)",
             display: "flex",
             flexDirection: "column",
@@ -549,7 +562,7 @@ export default function StudentMaterialManager({
               <Alert
                 type="info"
                 showIcon
-                message="Mode Guru — kunci jawaban ditampilkan"
+                title="Mode Guru — kunci jawaban ditampilkan"
                 style={{ borderRadius: 12 }}
               />
             ) : (
@@ -650,7 +663,7 @@ export default function StudentMaterialManager({
               <Collapse
                 ghost
                 defaultActiveKey={tree.map((lesson) => String(lesson.id))}
-                expandIconPosition="end"
+                expandIconPlacement="end"
                 items={tree.map((lesson) => {
                   const subs = lesson.sublessons ?? [];
                   const done = subs.filter((sub) =>
@@ -804,6 +817,7 @@ export default function StudentMaterialManager({
           flexDirection: "column",
           gap: 24,
           paddingBottom: 140,
+          overflowX: "hidden",
         }}
       >
         {activeSubLesson && renderStepIndicator()}
@@ -890,7 +904,15 @@ export default function StudentMaterialManager({
             {currentMaterial.materials && (
               <div
                 className="material-content-body"
-                style={{ fontSize: 15, lineHeight: 1.8, color: "#475569" }}
+                style={{
+                  fontSize: 15,
+                  lineHeight: 1.8,
+                  color: "#475569",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  overflowX: "auto",
+                  overflowWrap: "anywhere",
+                }}
                 dangerouslySetInnerHTML={{
                   __html: currentMaterial.materials,
                 }}
