@@ -19,7 +19,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
-import { Table } from "@/components/ui/Table";
+import { MasterTable } from "@/components/fragments/MasterTable";
 import { courseServices } from "@/features/course/services/courseServices";
 import { kelasServices } from "@/features/kelas/services/kelasServices";
 import { schoolServices } from "@/features/school/services/schoolServices";
@@ -31,7 +31,7 @@ import { resolveBadgeImage } from "@/lib/imageUrl";
 import { useLeaderboard } from "../hooks/useLeaderboard";
 import type { LeaderboardEntry } from "../types/leaderboardTypes";
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 const RANK_COLORS: Record<number, string> = {
   1: "#F59E0B",
@@ -376,7 +376,7 @@ export default function LeaderboardManager() {
     }
 
     return (
-      <Table<LeaderboardEntry>
+      <MasterTable<LeaderboardEntry>
         rowKey="id"
         columns={columns}
         dataSource={filteredData}
@@ -403,25 +403,21 @@ export default function LeaderboardManager() {
   };
 
   return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
-      <div style={{ marginBottom: 24 }}>
-        <Title level={2} style={{ marginBottom: 4, color: "#1F2937" }}>
-          Leaderboard
-        </Title>
-        <Text style={{ color: "#6B7280" }}>
-          Peringkat peserta berdasarkan skor reading, coding, dan essay per
-          course.
-        </Text>
-      </div>
-
+    <div style={{ padding: 24 }}>
       <Card
         style={{
-          borderRadius: 16,
-          border: "1px solid #E5E7EB",
-          boxShadow: "0 4px 16px rgba(0,0,0,0.03)",
+          borderRadius: 12,
+          padding: 12,
+          border: "1px solid #f0f0f0",
         }}
-        styles={{ body: { padding: 20 } }}
       >
+        <Title level={3} style={{ marginBottom: 4, marginTop: 0 }}>
+          Leaderboard
+        </Title>
+        <Paragraph style={{ color: "gray", marginTop: 0, marginBottom: 24 }}>
+          Peringkat peserta berdasarkan skor reading, coding, dan essay per
+          course.
+        </Paragraph>
         <div
           style={{
             display: "flex",
