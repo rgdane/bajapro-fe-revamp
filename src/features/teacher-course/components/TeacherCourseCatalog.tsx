@@ -62,16 +62,15 @@ export default function TeacherCourseCatalog() {
           <Col xs={24} md={8} key={course.id}>
             <Card
               style={{
-                borderRadius: 16,
+                borderRadius: 12,
                 overflow: "hidden",
-                boxShadow: "0 4px 16px rgba(0,0,0,0.03)",
                 height: "100%",
-                border: "1px solid #E5E7EB",
+                border: "1px solid #f0f0f0",
                 backgroundColor: "#FFFFFF",
               }}
               styles={{
                 body: {
-                  padding: 20,
+                  padding: 16,
                   display: "flex",
                   flexDirection: "column",
                   height: "100%",
@@ -202,24 +201,14 @@ export default function TeacherCourseCatalog() {
   };
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-      <div style={{ marginBottom: 28, maxWidth: 800 }}>
-        <Title
-          level={2}
-          style={{
-            fontWeight: 800,
-            margin: "0 0 8px 0",
-            fontSize: 28,
-            color: "#1F2937",
-          }}
-        >
-          Katalog Materi
-        </Title>
-        <Text style={{ fontSize: 14, color: "#6B7280" }}>
-          Pilih course yang tersedia untuk kelas Anda, lalu buka level materi
-          yang ingin dipelajari.
-        </Text>
-      </div>
+    <div>
+      <Title level={3} style={{ marginBottom: 4, marginTop: 0 }}>
+        Katalog Materi
+      </Title>
+      <Paragraph style={{ color: "gray", marginTop: 0, marginBottom: 24 }}>
+        Pilih course yang tersedia untuk kelas Anda, lalu buka level materi
+        yang ingin dipelajari.
+      </Paragraph>
 
       {renderContent()}
     </div>

@@ -89,11 +89,10 @@ export default function TeacherLevelList({ courseId }: { courseId: number }) {
           <Card
             key={level.id}
             style={{
-              borderRadius: 16,
-              border: "1px solid #E5E7EB",
-              boxShadow: "0 4px 16px rgba(0,0,0,0.03)",
+              borderRadius: 12,
+              border: "1px solid #f0f0f0",
             }}
-            styles={{ body: { padding: 20 } }}
+            styles={{ body: { padding: 16 } }}
           >
             <div
               style={{
@@ -186,34 +185,22 @@ export default function TeacherLevelList({ courseId }: { courseId: number }) {
   };
 
   return (
-    <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+    <div>
       <Button
         type="text"
         icon={<ArrowLeftOutlined />}
         onClick={() => router.push("/teacher/materi")}
-        style={{ color: "#6B7280", fontWeight: 600, marginBottom: 16 }}
+        style={{ color: "#6B7280", fontWeight: 600, marginBottom: 16, paddingLeft: 0 }}
       >
         Kembali ke Katalog
       </Button>
 
-      <div style={{ marginBottom: 24 }}>
-        <Title
-          level={2}
-          style={{
-            fontWeight: 800,
-            margin: "0 0 8px 0",
-            fontSize: 28,
-            color: "#1F2937",
-          }}
-        >
-          {course?.course_name ?? "Materi Course"}
-        </Title>
-        {course?.description ? (
-          <Text style={{ fontSize: 14, color: "#6B7280" }}>
-            {course.description}
-          </Text>
-        ) : null}
-      </div>
+      <Title level={3} style={{ marginBottom: 4, marginTop: 0 }}>
+        {course?.course_name ?? "Materi Course"}
+      </Title>
+      <Paragraph style={{ color: "gray", marginTop: 0, marginBottom: 24 }}>
+        {course?.description ?? "Pilih level materi yang ingin dibuka."}
+      </Paragraph>
 
       {renderContent()}
     </div>

@@ -1,4 +1,5 @@
 import TeacherLevelList from "@/features/teacher-course/components/TeacherLevelList";
+import ReportPageContainer from "@/features/student-course/components/ReportPageContainer";
 
 export default async function Page({
   params,
@@ -6,5 +7,9 @@ export default async function Page({
   params: Promise<{ courseId: string }>;
 }) {
   const { courseId } = await params;
-  return <TeacherLevelList courseId={Number(courseId)} />;
+  return (
+    <ReportPageContainer>
+      <TeacherLevelList courseId={Number(courseId)} />
+    </ReportPageContainer>
+  );
 }
