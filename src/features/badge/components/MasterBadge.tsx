@@ -7,6 +7,7 @@ import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { MasterTemplate } from "@/components/templates/MasterTemplate";
 import { MasterFormModal } from "@/components/fragments/MasterFormModal";
 import { Button } from "@/components/ui/Button";
+import { resolveBadgeImage } from "@/lib/imageUrl";
 import { useBadge } from "../hooks/useBadge";
 import { BadgeFormFields } from "./BadgeFormFields";
 import type { Badge, BadgeFormValues } from "../types/badgeTypes";
@@ -95,7 +96,13 @@ export default function MasterBadge() {
         width: 90,
         render: (url: string) =>
           url ? (
-            <Image src={url} alt="badge" width={40} height={40} style={{ objectFit: "contain", borderRadius: 8 }} />
+            <Image
+              src={resolveBadgeImage(url)}
+              alt="badge"
+              width={40}
+              height={40}
+              style={{ objectFit: "contain", borderRadius: 8 }}
+            />
           ) : (
             "-"
           ),
