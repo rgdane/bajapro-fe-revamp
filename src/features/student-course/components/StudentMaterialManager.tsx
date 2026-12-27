@@ -469,7 +469,9 @@ export default function StudentMaterialManager({
       style={{
         display: "flex",
         width: "100%",
-        minHeight: "calc(100vh - 72px)",
+        height: isTeacherMode ? "100%" : undefined,
+        minHeight: isTeacherMode ? 0 : "calc(100vh - 72px)",
+        overflow: isTeacherMode ? "hidden" : undefined,
         position: "relative",
         backgroundColor: "#f8fafc",
       }}
@@ -477,8 +479,9 @@ export default function StudentMaterialManager({
       {!sidebarOpen && (
         <div
           style={{
-            position: "sticky",
+            position: isTeacherMode ? "absolute" : "sticky",
             top: 16,
+            left: isTeacherMode ? 16 : undefined,
             alignSelf: "flex-start",
             width: 0,
             height: 0,
@@ -491,7 +494,7 @@ export default function StudentMaterialManager({
             icon={<RightOutlined />}
             onClick={() => setSidebarOpen(true)}
             style={{
-              marginLeft: 16,
+              marginLeft: isTeacherMode ? 0 : 16,
               backgroundColor: "#F59E0B",
               borderColor: "#F59E0B",
             }}
@@ -506,9 +509,9 @@ export default function StudentMaterialManager({
             minWidth: 320,
             borderRight: "1px solid #e2e8f0",
             backgroundColor: "#ffffff",
-            position: "sticky",
-            top: isTeacherMode ? 0 : 72,
-            height: "calc(100vh - 72px)",
+            position: isTeacherMode ? "relative" : "sticky",
+            top: isTeacherMode ? undefined : 72,
+            height: isTeacherMode ? "100%" : "calc(100vh - 72px)",
             display: "flex",
             flexDirection: "column",
             zIndex: 900,
@@ -812,6 +815,8 @@ export default function StudentMaterialManager({
         style={{
           flex: 1,
           minWidth: 0,
+          height: isTeacherMode ? "100%" : undefined,
+          overflowY: isTeacherMode ? "auto" : undefined,
           padding: "32px 40px",
           display: "flex",
           flexDirection: "column",
