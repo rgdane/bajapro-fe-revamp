@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   App,
@@ -22,20 +23,42 @@ import {
   resetAuthUserCache,
   useAuthUser,
 } from "@/features/auth/hooks/useAuthUser";
+import { getBreadcrumbs } from "@/navigation/breadcrumbs";
 
 const { Header: AntHeader } = Layout;
 const { Text } = Typography;
-
-const titleFromPath = (path: string) => {
-  const seg = path.split("/").filter(Boolean).pop() || "Dashboard";
-  return seg.charAt(0).toUpperCase() + seg.slice(1);
-};
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
   const { message } = App.useApp();
-  const title = titleFromPath(pathname);
+
+  const breadcrumbItems = useMemo(() => {
+    const crumbs = getBreadcrumbs(pathname);
+    return crumbs.map((crumb, i) => {
+      const isLast = i === crumbs.length - 1;
+      if (isLast || !crumb.href) {
+        return {
+          title: (
+            <span style={{ color: isLast ? "#531DAB" : "#8C8C8C", fontWeight: isLast ? 600 : 400 }}>
+              {crumb.title}
+            </span>
+          ),
+        };
+      }
+      return {
+        title: (
+          <Link
+            href={crumb.href}
+            style={{ color: "#8C8C8C", transition: "color 0.2s" }}
+            className="hover:!text-[#531DAB]"
+          >
+            {crumb.title}
+          </Link>
+        ),
+      };
+    });
+  }, [pathname]);
 
   const { user } = useAuthUser();
   const name = user?.name ?? "Administrator";
@@ -82,17 +105,14 @@ export const Header: React.FC = () => {
         alignItems: "center",
         borderBottom: "1px solid #f0f0f0",
         height: "72px",
+        position: "sticky",
+        top: 0,
+        zIndex: 50,
+        flexShrink: 0,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <Breadcrumb
-          style={{ fontSize: "15px" }}
-          items={[
-            {
-              title: <span style={{ color: "#531DAB", fontWeight: 600 }}>{title}</span>,
-            },
-          ]}
-        />
+        <Breadcrumb style={{ fontSize: "15px" }} items={breadcrumbItems} />
       </div>
 
       <Dropdown menu={{ items }} trigger={["click"]}>
